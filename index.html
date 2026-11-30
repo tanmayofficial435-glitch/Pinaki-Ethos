@@ -1207,7 +1207,238 @@ overflow-y: auto;
         body.light-theme .prism-account-head { border-color: #ddd7eb; }
         body.light-theme .prism-account-email { color: #6f6981; }
 
-</style>
+
+        /* =====================================================
+           PINAKI ETHOS — PROFESSIONAL EDITORIAL DESIGN SYSTEM
+           ===================================================== */
+        :root {
+            color-scheme: light;
+            --pe-bg: #f5f5f2;
+            --pe-surface: #ffffff;
+            --pe-ink: #171b24;
+            --pe-muted: #69717d;
+            --pe-line: #e4e6e8;
+            --pe-accent: #3158c9;
+            --pe-accent-dark: #2446a8;
+            --pe-soft: #edf1fb;
+        }
+        body {
+            color: var(--pe-ink) !important;
+            background: var(--pe-bg) !important;
+            background-image: none !important;
+            font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+            letter-spacing: -.01em;
+        }
+        body.light-theme {
+            color: var(--pe-ink) !important;
+            background: var(--pe-bg) !important;
+            background-image: none !important;
+        }
+        body.dark-theme {
+            color: #f3f5f8 !important;
+            background: #11151c !important;
+            background-image: none !important;
+            color-scheme: dark;
+        }
+        .creator-ribbon {
+            min-height: 34px;
+            background: #202a3a !important;
+            color: #f7f8fa;
+            font-size: 12px;
+            letter-spacing: .35px;
+        }
+        .creator-ribbon-star { color: #b9c9ff; }
+        nav, .light-theme nav {
+            padding: 15px 6%;
+            background: rgba(245,245,242,.94) !important;
+            border-bottom: 1px solid var(--pe-line) !important;
+            box-shadow: 0 3px 14px rgba(20,28,40,.035);
+            backdrop-filter: blur(16px);
+        }
+        .dark-theme nav {
+            background: rgba(17,21,28,.94) !important;
+            border-bottom-color: #2a303a !important;
+        }
+        .logo { color: var(--pe-ink); font-size: 19px; letter-spacing: -.6px; }
+        .dark-theme .logo { color: #f3f5f8; }
+        .logo-orb {
+            border-radius: 9px;
+            background: var(--pe-accent) !important;
+            box-shadow: none !important;
+        }
+        .nav-links { gap: 28px; }
+        .nav-links a { color: #46505d; font-size: 13px; font-weight: 650; }
+        .dark-theme .nav-links a { color: #c3cad4; }
+        .nav-links a:hover { color: var(--pe-accent); }
+        .login-btn {
+            border: 1px solid #cbd4eb !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: #243e83 !important;
+            padding: 9px 15px !important;
+        }
+        .dark-theme .login-btn { background: #202a3a !important; color: #dbe5ff !important; border-color: #3b4a68 !important; }
+        .theme-btn {
+            border: 1px solid var(--pe-line) !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: #354052 !important;
+        }
+        .dark-theme .theme-btn { background: #202630 !important; color: #e6eaf0 !important; border-color: #39414d !important; }
+        .hero {
+            min-height: 610px;
+            padding: 112px 24px 96px;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(49,88,201,.08), transparent 48%),
+                linear-gradient(180deg, #f8f8f6 0%, #f5f5f2 100%);
+        }
+        .dark-theme .hero { background: radial-gradient(ellipse at 50% 0%, rgba(49,88,201,.16), transparent 48%), #11151c; }
+        .hero-content { max-width: 940px; }
+        .eyebrow {
+            border: 1px solid #dce3f3;
+            border-radius: 6px;
+            background: #fff;
+            color: #3455a5;
+            padding: 8px 12px;
+            font-size: 11px;
+            letter-spacing: 1.05px;
+            text-transform: uppercase;
+        }
+        .dark-theme .eyebrow { background: #202a3a; color: #c5d2f7; border-color: #3a4967; }
+        .hero h1 {
+            margin-top: 27px;
+            color: #171b24;
+            font-size: clamp(48px, 7.4vw, 88px);
+            line-height: 1.02;
+            letter-spacing: -5px;
+            font-weight: 820;
+        }
+        .dark-theme .hero h1 { color: #f4f6fa; }
+        .gradient-text, .welcome-gradient {
+            background: none !important;
+            color: var(--pe-accent) !important;
+            -webkit-text-fill-color: var(--pe-accent) !important;
+        }
+        .dark-theme .gradient-text { color: #91aaff !important; -webkit-text-fill-color: #91aaff !important; }
+        .hero p {
+            max-width: 650px;
+            color: #626b77;
+            opacity: 1;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+        .dark-theme .hero p { color: #b5bdc9; }
+        .primary-btn, .welcome-button {
+            border-radius: 8px !important;
+            background: var(--pe-accent) !important;
+            box-shadow: 0 7px 18px rgba(49,88,201,.16) !important;
+            padding: 14px 22px;
+        }
+        .primary-btn:hover, .welcome-button:hover { background: var(--pe-accent-dark) !important; transform: translateY(-2px); }
+        .secondary-btn {
+            border: 1px solid #d7dbe2 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: #273142 !important;
+        }
+        .dark-theme .secondary-btn { background: #202630 !important; border-color: #39414d !important; color: #e9edf4 !important; }
+        .tools-section { max-width: 1200px; padding-top: 68px; }
+        .section-heading { margin-bottom: 34px; }
+        .section-heading h2, .about-section h2 {
+            color: #1b2029;
+            font-size: clamp(30px, 4vw, 43px);
+            letter-spacing: -1.8px;
+            font-weight: 780;
+        }
+        .dark-theme .section-heading h2, .dark-theme .about-section h2 { color: #f0f3f8; }
+        .section-heading p { color: #707986; opacity: 1; font-size: 15px; }
+        .tools-grid { gap: 15px; }
+        .tool-card, .light-theme .tool-card {
+            min-height: 205px;
+            padding: 25px;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(25,35,50,.025);
+        }
+        .dark-theme .tool-card { background: #1a2029; border-color: #303844; }
+        .tool-card:hover {
+            transform: translateY(-3px);
+            border-color: #b8c7ee;
+            box-shadow: 0 12px 28px rgba(25,35,50,.07);
+        }
+        .tool-icon {
+            width: 44px; height: 44px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #edf1fb;
+            color: #3158c9;
+            font-size: 20px;
+        }
+        .dark-theme .tool-icon { background: #263451; color: #b5c7ff; }
+        .tool-card h3 { color: #202733; font-size: 17px; font-weight: 750; }
+        .dark-theme .tool-card h3 { color: #f1f3f7; }
+        .tool-card p { color: #707986; font-size: 13px; opacity: 1; line-height: 1.7; }
+        .dark-theme .tool-card p { color: #aab3c0; }
+        .tool-arrow { color: var(--pe-accent); opacity: .8; }
+        .about-section { padding-top: 30px; }
+        .about-section p { color: #69727e; opacity: 1; }
+        .dark-theme .about-section p { color: #b5bdc9; }
+        footer { border-top: 1px solid var(--pe-line); color: #7a828d; opacity: 1; }
+        .dark-theme footer { border-top-color: #2a303a; color: #9ba5b3; }
+        .ownership-credit strong { color: var(--pe-accent); }
+        .welcome-popup {
+            border: 1px solid #e5e8ed;
+            border-radius: 16px;
+            box-shadow: 0 24px 70px rgba(20,28,40,.18);
+        }
+        .welcome-popup::before, .welcome-popup::after { display: none; }
+        .welcome-badge { border-radius: 6px; background: #edf1fb; color: #3158c9; }
+        .welcome-popup h2 { letter-spacing: -2.5px; }
+        .welcome-feature { border: 1px solid #e5e8ed; border-radius: 6px; background: #f7f8fa; }
+        .create-modal, .light-theme .create-modal {
+            border: 1px solid #e0e4eb;
+            border-radius: 16px;
+            background: #fff;
+            color: #202733;
+            box-shadow: 0 28px 90px rgba(15,25,45,.22);
+        }
+        .create-modal p, .light-theme .create-modal p { color: #69727e; }
+        .create-choice, .light-theme .create-choice {
+            border: 1px solid #e0e5ed;
+            border-radius: 12px;
+            background: #f8f9fb;
+            color: #202733;
+            box-shadow: none;
+        }
+        .create-choice::before { display: none; }
+        .create-choice:hover, .light-theme .create-choice:hover {
+            border-color: #aebfe9;
+            box-shadow: 0 10px 24px rgba(31,55,110,.08);
+        }
+        .create-choice-icon { border-radius: 10px; background: #3158c9; box-shadow: none; }
+        .create-choice > span:last-child, .light-theme .create-choice > span:last-child { color: #69727e; }
+        .create-back { color: #3158c9; }
+        .create-tool { border-radius: 8px; }
+        .prism-account-menu {
+            border: 1px solid #e0e4eb;
+            border-radius: 12px;
+            background: #fff;
+            color: #202733;
+            box-shadow: 0 18px 50px rgba(20,28,40,.16);
+        }
+        .prism-account-head { color: #202733; }
+        .prism-account-email { color: #707986; }
+        @media (max-width: 800px) {
+            .hero { min-height: 560px; padding-top: 86px; }
+            .hero h1 { letter-spacing: -3px; }
+        }
+        @media (max-width: 560px) {
+            .hero h1 { font-size: 48px; letter-spacing: -2.5px; }
+            nav { padding-left: 5%; padding-right: 5%; }
+        }
+
+    </style>
     <script defer crossorigin="anonymous" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
     <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZGlyZWN0LWltcGFsYS01MzgyLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 </head>
@@ -1631,89 +1862,23 @@ overflow-y: auto;
         ==================================================== */
 
         function applyTheme() {
-
-            const savedTheme =
-                localStorage.getItem("prismTheme");
-
-            const body =
-                document.body;
-
-            const button =
-                document.getElementById(
-                    "themeToggle"
-                );
-
-            if (savedTheme === "light") {
-
-                body.classList.add(
-                    "light-theme"
-                );
-
-                if (button) {
-                    button.textContent =
-                        "🌙 Dark";
-                }
-
-            } else {
-
-                body.classList.remove(
-                    "light-theme"
-                );
-
-                if (button) {
-                    button.textContent =
-                        "☀️ Light";
-                }
-
-            }
+            const savedTheme = localStorage.getItem("prismTheme");
+            const body = document.body;
+            const button = document.getElementById("themeToggle");
+            const dark = savedTheme === "dark";
+            body.classList.toggle("dark-theme", dark);
+            body.classList.remove("light-theme");
+            if (button) button.textContent = dark ? "☀️ Light" : "🌙 Dark";
         }
-
 
         function toggleTheme() {
-
-            const body =
-                document.body;
-
-            const button =
-                document.getElementById(
-                    "themeToggle"
-                );
-
-            body.classList.toggle(
-                "light-theme"
-            );
-
-            if (
-                body.classList.contains(
-                    "light-theme"
-                )
-            ) {
-
-                localStorage.setItem(
-                    "prismTheme",
-                    "light"
-                );
-
-                if (button) {
-                    button.textContent =
-                        "🌙 Dark";
-                }
-
-            } else {
-
-                localStorage.setItem(
-                    "prismTheme",
-                    "dark"
-                );
-
-                if (button) {
-                    button.textContent =
-                        "☀️ Light";
-                }
-
-            }
+            const dark = !document.body.classList.contains("dark-theme");
+            document.body.classList.toggle("dark-theme", dark);
+            document.body.classList.remove("light-theme");
+            localStorage.setItem("prismTheme", dark ? "dark" : "light");
+            const button = document.getElementById("themeToggle");
+            if (button) button.textContent = dark ? "☀️ Light" : "🌙 Dark";
         }
-
 
         /* ====================================================
            LOGIN
