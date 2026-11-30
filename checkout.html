@@ -29,6 +29,7 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
 .primary:disabled{opacity:.45;cursor:not-allowed}
 .small{color:#888b9a;font-size:11px;line-height:1.55;margin:15px 0 0}
 @media(max-width:560px){nav{padding:0 4%}main{margin:32px auto 50px}.panel{padding:20px}h1{font-size:29px}.actions{flex-direction:column}.btn{width:100%}}
+ .qr-wrap{margin-top:22px;padding:18px;border:1px solid #e8eaf0;border-radius:12px;background:#fafaff}.qr-wrap p{color:#777b8e;font-size:13px;line-height:1.5}.qr-wrap img{display:block;width:min(260px,100%);height:auto;margin:14px auto;border:1px solid #e8eaf0;border-radius:10px;background:#fff}.qr-missing{padding:12px;border-radius:8px;background:#fff8e8;color:#77571d!important}#paymentForm{margin-top:18px}#paymentForm label{display:block;margin-bottom:8px;font-size:13px;font-weight:700}#paymentForm input{width:100%;padding:13px;border:1px solid #d9dce5;border-radius:9px;font:inherit}#paymentForm .primary{width:100%;margin-top:12px}#paymentForm .small{min-height:20px}
 </style>
 </head>
 <body>
@@ -36,7 +37,7 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
 <main>
 <div class="eyebrow">Secure checkout</div>
 <h1>Complete your purchase</h1>
-<p class="intro">Review your token order and payment status. Tokens are added only after a payment provider verifies a successful transaction.</p>
+<p class="intro">Pay with the authorised UPI QR code and submit your transaction reference. Tokens are credited only after payment is checked by the Pinaki Ethos management team.</p>
 <section class="panel" aria-live="polite">
 <h2>Order details</h2>
 <div class="row"><span>Item</span><strong id="item">—</strong></div>
@@ -44,9 +45,21 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
 <div class="row"><span>Tokens</span><strong id="tokens">—</strong></div>
 <div class="row" id="membersRow" hidden><span>Members</span><strong id="members">—</strong></div>
 <div class="total"><span>Order total</span><strong id="total">₹0</strong></div>
-<div class="status"><strong>Payment gateway not connected</strong>This page currently displays your order only. No payment will be collected and no tokens will be credited until a verified payment gateway is integrated.</div>
-<div class="actions"><a class="btn secondary" href="pricing.html">Return to token store</a><button class="btn primary" id="payButton" disabled>Payment unavailable</button></div>
-<p class="small">Payment activation requires a secure server-side gateway integration and verified payment confirmation. Never enter or share your UPI PIN or banking password here.</p>
+<div class="status"><strong>Manual payment verification</strong>After paying, submit your UPI transaction reference. A reference number is not proof of payment; tokens remain pending until an administrator verifies the incoming payment.</div>
+<div class="qr-wrap" id="qrWrap">
+<h2>Pay using Google Pay / UPI</h2>
+<p>Scan the authorised Pinaki Ethos payment QR code and pay the exact amount shown above.</p>
+<img id="paymentQr" src="/payment-qr.png" alt="Pinaki Ethos UPI payment QR code">
+<p class="qr-missing" id="qrMissing" hidden>Payment QR has not been added yet. The authorised account holder must upload the QR image as <strong>payment-qr.png</strong> in the website project. Do not pay until the correct QR is displayed.</p>
+</div>
+<form id="paymentForm">
+<label for="paymentReference">UPI transaction reference / UTR</label>
+<input id="paymentReference" minlength="6" maxlength="40" autocomplete="off" placeholder="Enter transaction reference" required>
+<button class="btn primary" id="submitPayment" type="submit">Submit payment for verification</button>
+<p class="small" id="paymentMessage" aria-live="polite"></p>
+</form>
+<div class="actions"><a class="btn secondary" href="pricing.html">Return to token store</a></div>
+<p class="small">Never enter or share your UPI PIN, OTP, or banking password on this website.</p>
 </section>
 </main>
 <script>
@@ -68,6 +81,27 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
  document.getElementById("tokens").textContent=tokens.toLocaleString("en-IN");
  document.getElementById("total").textContent=money(price);
  if(type==="members"){document.getElementById("membersRow").hidden=false;document.getElementById("members").textContent=members.toLocaleString("en-IN");}
+ if(type==="members"){document.getElementById("paymentForm").hidden=true;document.getElementById("qrWrap").hidden=true;document.getElementById("paymentMessage").textContent="Member allocations are not available through this temporary token checkout.";return;}
+ const qr=document.getElementById("paymentQr");
+ qr.addEventListener("error",()=>{qr.hidden=true;document.getElementById("qrMissing").hidden=false;});
+ qr.addEventListener("load",()=>{document.getElementById("qrMissing").hidden=true;});
+ document.getElementById("paymentForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const message=document.getElementById("paymentMessage");
+  const button=document.getElementById("submitPayment");
+  const auth=localStorage.getItem("prismAuthToken")||localStorage.getItem("prismToken")||localStorage.getItem("token")||"";
+  if(!auth){message.textContent="Please sign in to Pinaki Ethos before submitting a payment.";return;}
+  const reference=document.getElementById("paymentReference").value.trim();
+  button.disabled=true;button.textContent="Submitting…";message.textContent="";
+  try{
+   const response=await fetch("/api/payment-requests",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Authorization":"Bearer "+auth},body:JSON.stringify({tokens,reference})});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw new Error(data.error||"Could not submit payment request.");
+   message.textContent="Request "+data.request.id+" submitted. Tokens remain pending until management verifies the payment.";
+   document.getElementById("paymentReference").value="";
+  }catch(error){message.textContent=error.message;}
+  finally{button.disabled=false;button.textContent="Submit payment for verification";}
+ });
 })();
 </script>
 </body>
