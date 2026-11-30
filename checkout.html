@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinaki Ethos — Checkout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f6fa;color:#202238;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+nav{height:72px;background:#fff;border-bottom:1px solid #e8eaf0;padding:0 max(5%,calc((100% - 1040px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:21px;font-weight:800}.brand span{color:#7252d6}nav a{color:#65697b;text-decoration:none;font-weight:650;font-size:14px}
+main{width:min(1040px,92%);margin:58px auto;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+h1{font-size:38px;letter-spacing:-1.2px;margin:8px 0}.sub{color:#777b8e;line-height:1.6;margin:0 0 26px}.eyebrow{color:#7252d6;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.panel{background:#fff;border:1px solid #e7e9f0;border-radius:17px;padding:26px;box-shadow:0 12px 35px #2022380b}
+.panel h2{font-size:18px;margin:0 0 18px}.row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #eff0f4;font-size:14px}.row span:first-child{color:#777b8e}.row strong{text-align:right}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:15px;font-weight:750}.total strong{font-size:27px;color:#6546c5}
+.status{margin-top:22px;border:1px solid #f0dfb5;background:#fff8e8;color:#77571d;border-radius:12px;padding:16px;font-size:13px;line-height:1.6}
+.status strong{display:block;margin-bottom:5px}
+.actions{display:flex;gap:10px;margin-top:20px}.btn{display:inline-block;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:13px 16px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:#6546c5;color:#fff}.secondary{background:#f0f1f5;color:#4e5262}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.small{color:#888b9a;font-size:12px;line-height:1.6;margin-top:18px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:35px auto}h1{font-size:32px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<nav><div class="brand">Pinaki Ethos <span>AI</span></div><a href="pricing.html">Token store</a></nav>
+<main>
+<section>
+<div class="eyebrow">Secure checkout</div>
+<h1>Complete your purchase</h1>
+<p class="sub">Review your token order and payment status. Your token balance must only be credited after the payment provider verifies a successful transaction.</p>
+<div class="panel">
+<h2>Order details</h2>
+<div class="row"><span>Item</span><strong id="item">—</strong></div>
+<div class="row"><span>Purchase type</span><strong id="type">—</strong></div>
+<div class="row"><span>Tokens</span><strong id="tokens">—</strong></div>
+<div class="row" id="membersRow" hidden><span>Members</span><strong id="members">—</strong></div>
+<div class="total"><span>Order total</span><strong id="total">₹0</strong></div>
+<div class="status"><strong>Payment gateway not connected</strong>This checkout page is ready to display the order, but Pinaki Ethos does not currently have a verified payment gateway connected. No payment will be collected and no tokens will be added from this page.</div>
+<div class="actions"><a class="btn secondary" href="pricing.html">Return to token store</a><button class="btn primary" id="payButton" disabled>Payment unavailable</button></div>
+<p class="small">Never share card details, UPI PINs or banking passwords on this page. Payment activation requires a server-side gateway integration and verified payment webhook.</p>
+</div>
+</section>
+<aside class="panel">
+<h2>Order protection</h2>
+<p class="sub" style="margin:0">Your order summary is read from the selection made in the Pinaki Ethos token store. This page does not trust a browser-side “paid” flag and cannot grant tokens on its own.</p>
+</aside>
+</main>
+<script>
+(function(){
+ const type=localStorage.getItem("prismCheckoutType")||"tokens";
+ const tokens=Math.max(0,Number(localStorage.getItem("prismCheckoutTokens"))||0);
+ const members=Math.max(0,Number(localStorage.getItem("prismCheckoutMembers"))||0);
+ const price=Math.max(0,Number(localStorage.getItem("prismCheckoutPrice"))||0);
+ const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+ if(!tokens||!price||(type==="members"&&!members)){
+  document.getElementById("item").textContent="No valid order";
+  document.getElementById("type").textContent="Please select a pack";
+  document.getElementById("tokens").textContent="—";
+  document.getElementById("total").textContent="—";
+  return;
+ }
+ document.getElementById("item").textContent=type==="members"?"Member token allocation":tokens.toLocaleString("en-IN")+" token pack";
+ document.getElementById("type").textContent=type==="members"?"Members":"Token pack";
+ document.getElementById("tokens").textContent=tokens.toLocaleString("en-IN");
+ document.getElementById("total").textContent=money(price);
+ if(type==="members"){document.getElementById("membersRow").hidden=false;document.getElementById("members").textContent=members.toLocaleString("en-IN");}
+})();
+</script>
+</body>
+</html>
