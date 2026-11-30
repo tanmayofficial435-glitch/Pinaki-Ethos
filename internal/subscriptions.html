@@ -167,14 +167,14 @@ footer{color:#98a2b3}
   <p class="intro">Review member accounts, record plan access, track billing notes, and restrict or restore account sign-in. Changes are saved to the member's Clerk account.</p>
 
   <div class="notice" id="paymentNotice">
-    Payment gateway is not connected to this console. “Verified” is a manual billing record only, not an automatic payment confirmation. Plan labels are saved to member metadata; feature-level enforcement still needs to be connected in the app.
+    Review customer payments in the Verify customer payments section. Check the incoming transaction before marking a payment as verified. Subscription details are saved to member accounts; automatic feature access enforcement is the next step.
   </div>
   <div class="notice error-notice hidden" id="setupNotice"></div>
 
   <section class="stats">
     <article class="panel stat"><div class="stat-label">Members loaded</div><div class="stat-value" id="statTotal">—</div><div class="stat-note">From the current Clerk instance</div></article>
     <article class="panel stat"><div class="stat-label">Active / trial plans</div><div class="stat-value" id="statActive">—</div><div class="stat-note">In the loaded member list</div></article>
-    <article class="panel stat"><div class="stat-label">Payment records verified</div><div class="stat-value" id="statVerified">—</div><div class="stat-note">Manually marked, not gateway-checked</div></article>
+    <article class="panel stat"><div class="stat-label">Payment records verified</div><div class="stat-value" id="statVerified">—</div><div class="stat-note">Manually confirmed by management</div></article>
     <article class="panel stat"><div class="stat-label">Restricted accounts</div><div class="stat-value" id="statBanned">—</div><div class="stat-note">Banned in Clerk</div></article>
   </section>
 
