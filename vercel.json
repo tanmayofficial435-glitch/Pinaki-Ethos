@@ -8,6 +8,12 @@
     },
     "api/admin-members.js": {
       "maxDuration": 15
+    },
+    "api/payment-requests.js": {
+      "maxDuration": 30
+    },
+    "api/admin-payments.js": {
+      "maxDuration": 30
     }
   },
   "rewrites": [
@@ -22,6 +28,10 @@
     {
       "source": "/management/subscriptions",
       "destination": "/internal/subscriptions.html"
+    },
+    {
+      "source": "/management/payments",
+      "destination": "/internal/payments.html"
     },
     {
       "source": "/management/members",
