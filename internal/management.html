@@ -384,6 +384,11 @@ input:focus{border-color:#527a8a;box-shadow:0 0 0 3px rgba(82,122,138,.12)}
                 togglePasswordButton.textContent = "Show";
                 togglePasswordButton.setAttribute("aria-pressed", "false");
                 loginForm.reset();
+                const nextPage = new URLSearchParams(window.location.search).get("next");
+                if (nextPage === "members") {
+                    window.location.replace("/management/members");
+                    return;
+                }
                 await checkSession();
             } catch (error) {
                 loginMessage.textContent = error.message || "Sign-in failed. Please try again.";
@@ -408,7 +413,19 @@ input:focus{border-color:#527a8a;box-shadow:0 0 0 3px rgba(82,122,138,.12)}
         });
 
         refreshButton.addEventListener("click", checkSession);
-        checkSession();
+
+        async function beginManagementEntry() {
+            try {
+                await fetch("/api/admin-auth", {
+                    method: "DELETE",
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+            } catch {}
+            showLogin("Enter the management password to open the console.");
+        }
+
+        beginManagementEntry();
     </script>
 </body>
 </html>
