@@ -22,6 +22,10 @@
     {
       "source": "/management/subscriptions",
       "destination": "/internal/subscriptions.html"
+    },
+    {
+      "source": "/management/members",
+      "destination": "/internal/members.html"
     }
   ],
   "headers": [
@@ -61,6 +65,23 @@
     },
     {
       "source": "/management/subscriptions",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/management/members",
       "headers": [
         {
           "key": "X-Robots-Tag",
