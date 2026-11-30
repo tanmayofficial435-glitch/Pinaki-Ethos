@@ -49,8 +49,7 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
 <div class="qr-wrap" id="qrWrap">
 <h2>Pay using Google Pay / UPI</h2>
 <p>Scan the authorised Pinaki Ethos payment QR code and pay the exact amount shown above.</p>
-<img id="paymentQr" src="/payment-qr.png" alt="Pinaki Ethos UPI payment QR code">
-<p class="qr-missing" id="qrMissing" hidden>Payment QR has not been added yet. The authorised account holder must upload the QR image as <strong>payment-qr.png</strong> in the website project. Do not pay until the correct QR is displayed.</p>
+<p class="qr-missing" id="qrMissing">Payment QR has not been added yet. The authorised account holder must add the approved QR image to the website before customers can pay. Do not pay until the correct QR is displayed.</p>
 </div>
 <form id="paymentForm">
 <label for="paymentReference">UPI transaction reference / UTR</label>
@@ -82,9 +81,6 @@ h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
  document.getElementById("total").textContent=money(price);
  if(type==="members"){document.getElementById("membersRow").hidden=false;document.getElementById("members").textContent=members.toLocaleString("en-IN");}
  if(type==="members"){document.getElementById("paymentForm").hidden=true;document.getElementById("qrWrap").hidden=true;document.getElementById("paymentMessage").textContent="Member allocations are not available through this temporary token checkout.";return;}
- const qr=document.getElementById("paymentQr");
- qr.addEventListener("error",()=>{qr.hidden=true;document.getElementById("qrMissing").hidden=false;});
- qr.addEventListener("load",()=>{document.getElementById("qrMissing").hidden=true;});
  document.getElementById("paymentForm").addEventListener("submit",async function(event){
   event.preventDefault();
   const message=document.getElementById("paymentMessage");
