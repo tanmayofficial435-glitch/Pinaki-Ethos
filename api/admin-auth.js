@@ -2,6 +2,8 @@ const crypto = require("crypto");
 
 const COOKIE_NAME = "__Host-pe_admin_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const ADMIN_PASSWORD_MIN_LENGTH = 12;
+const ADMIN_SESSION_SECRET_MIN_LENGTH = 64;
 
 function sendSecurityHeaders(res) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -22,13 +24,24 @@ function getCookie(req, name) {
     return "";
 }
 
+function getConfigurationProblems() {
+    const problems = [];
+    const password = process.env.ADMIN_PASSWORD || "";
+    const sessionSecret = process.env.ADMIN_SESSION_SECRET || "";
+
+    if (password.length < ADMIN_PASSWORD_MIN_LENGTH) {
+        problems.push("ADMIN_PASSWORD must be set to at least " + ADMIN_PASSWORD_MIN_LENGTH + " characters.");
+    }
+
+    if (sessionSecret.length < ADMIN_SESSION_SECRET_MIN_LENGTH) {
+        problems.push("ADMIN_SESSION_SECRET must be set to at least " + ADMIN_SESSION_SECRET_MIN_LENGTH + " characters.");
+    }
+
+    return problems;
+}
+
 function isConfigured() {
-    return Boolean(
-        process.env.ADMIN_PASSWORD &&
-        process.env.ADMIN_PASSWORD.length >= 24 &&
-        process.env.ADMIN_SESSION_SECRET &&
-        process.env.ADMIN_SESSION_SECRET.length >= 64
-    );
+    return getConfigurationProblems().length === 0;
 }
 
 function signTimestamp(timestamp) {
@@ -137,12 +150,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "GET") {
-        if (!isConfigured()) {
+        const configurationProblems = getConfigurationProblems();
+        if (configurationProblems.length) {
             return res.status(200).json({
                 ok: true,
                 configured: false,
                 authenticated: false,
-                error: "Management sign-in is awaiting Vercel configuration. Check ADMIN_PASSWORD and ADMIN_SESSION_SECRET."
+                error: "Management sign-in needs one more setup step: " + configurationProblems.join(" ")
             });
         }
 
@@ -174,10 +188,11 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, message: "Management session ended." });
     }
 
-    if (!isConfigured()) {
+    const configurationProblems = getConfigurationProblems();
+    if (configurationProblems.length) {
         return res.status(503).json({
             ok: false,
-            error: "The management portal is not configured."
+            error: configurationProblems.join(" ")
         });
     }
 
