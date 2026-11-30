@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Members & Subscriptions | Pinaki Ethos</title>
+<style>
+:root{color-scheme:dark;--bg:#080812;--panel:rgba(20,19,39,.88);--line:rgba(181,164,255,.14);--muted:#9996b4;--text:#f5f3ff;--purple:#9b7bff;--cyan:#56d8e8;--green:#55d6a1;--red:#ff8295;--amber:#ffd18a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 8%,rgba(124,58,237,.2),transparent 30rem),radial-gradient(circle at 91% 20%,rgba(6,182,212,.13),transparent 28rem),var(--bg)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.shell{width:min(1240px,calc(100% - 36px));margin:0 auto}
+.topbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.4px}.mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#7650e8,#16b9d1);box-shadow:0 8px 28px rgba(124,58,237,.28)}
+.brand small{display:block;margin-top:2px;color:var(--muted);font-size:10px;letter-spacing:1.1px}
+.top-actions{display:flex;gap:9px;align-items:center}
+.ghost,.primary,.danger{min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.035);color:#dedaf0;font-size:12px;font-weight:750}
+.ghost:hover{border-color:rgba(155,123,255,.5);background:rgba(155,123,255,.08)}
+.primary{border:0;color:white;background:linear-gradient(110deg,#7148df,#188fae);box-shadow:0 10px 26px rgba(104,74,214,.18)}
+.primary:disabled,.ghost:disabled{opacity:.55;cursor:wait}
+.danger{color:#ffc0ca;border-color:rgba(255,130,149,.24);background:rgba(255,130,149,.06)}
+main{padding:42px 0 70px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(155,123,255,.24);border-radius:999px;color:#c6b7ff;background:rgba(124,58,237,.1);text-transform:uppercase;letter-spacing:1.2px;font-size:10px;font-weight:850}
+h1{margin:16px 0 8px;font-size:clamp(30px,5vw,46px);letter-spacing:-1.9px;line-height:1.08}
+.intro{max-width:790px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(27,25,50,.94),rgba(13,13,28,.93));box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:25px 0 17px}
+.stat{padding:17px 18px;min-height:105px}.stat-label{color:var(--muted);font-size:11px;font-weight:750}.stat-value{margin-top:12px;font-size:25px;font-weight:900;letter-spacing:-.8px}.stat-note{margin-top:4px;color:#77748f;font-size:10px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px;margin-bottom:13px}
+.search{flex:1;min-width:220px}
+input,select,textarea{width:100%;border:1px solid rgba(181,164,255,.19);border-radius:11px;color:var(--text);background:rgba(3,3,13,.52);outline:none;padding:11px 12px;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,123,255,.12)}
+select option{background:#151329;color:white}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;color:#8d89a8;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:850;padding:14px 17px;border-bottom:1px solid var(--line)}
+td{padding:15px 17px;border-bottom:1px solid rgba(181,164,255,.08);font-size:12px;vertical-align:middle}
+tbody tr:hover{background:rgba(155,123,255,.035)}
+.member{display:flex;align-items:center;gap:11px;min-width:210px}
+.avatar{width:36px;height:36px;display:grid;place-items:center;flex:0 0 auto;border-radius:12px;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(6,182,212,.24));color:#e9e1ff;font-size:12px;font-weight:900;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.member-name{font-size:12px;font-weight:800}.member-email{margin-top:4px;color:var(--muted);font-size:10px;word-break:break-word}
+.pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:850;white-space:nowrap;background:rgba(255,255,255,.06);color:#c8c3db}
+.pill.active,.pill.verified{background:rgba(85,214,161,.1);color:var(--green)}
+.pill.trial,.pill.pending,.pill.unverified{background:rgba(255,209,138,.1);color:var(--amber)}
+.pill.paused,.pill.expired,.pill.cancelled,.pill.banned{background:rgba(255,130,149,.1);color:#ff9eae}
+.table-actions{display:flex;gap:7px;align-items:center}
+.small-btn{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:rgba(155,123,255,.07);color:#ddd5ff;font-size:10px;font-weight:800}
+.small-btn:hover{border-color:rgba(155,123,255,.5)}
+.empty{padding:48px 18px;text-align:center;color:var(--muted);font-size:12px}
+.load-row{display:flex;justify-content:center;padding:16px}
+.notice{margin:14px 0;padding:12px 14px;border:1px solid rgba(255,209,138,.2);border-radius:12px;background:rgba(255,209,138,.05);color:#d8c49c;font-size:11px;line-height:1.6}
+.error-notice{border-color:rgba(255,130,149,.25);background:rgba(255,130,149,.06);color:#ffb1bd}
+.toast{position:fixed;right:20px;bottom:20px;z-index:50;max-width:min(400px,calc(100vw - 40px));padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#17152b;color:#f5f3ff;box-shadow:0 18px 55px rgba(0,0,0,.4);font-size:12px;display:none}
+.modal{display:none;position:fixed;inset:0;z-index:40;padding:20px;background:rgba(2,2,10,.72);backdrop-filter:blur(9px);overflow:auto}
+.modal.open{display:grid;place-items:center}
+.dialog{width:min(680px,100%);margin:auto;padding:23px;border:1px solid rgba(181,164,255,.2);border-radius:19px;background:#111025;box-shadow:0 28px 90px rgba(0,0,0,.55)}
+.dialog-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:18px}
+.dialog-head h2{margin:0;font-size:19px}.dialog-head p{margin:5px 0 0;color:var(--muted);font-size:11px}
+.close{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:transparent;color:#d9d4e9}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;margin:0 0 7px;color:#c9c4dc;font-size:10px;font-weight:800}
+.field.full{grid-column:1/-1}
+textarea{min-height:76px;resize:vertical}
+.form-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.actions-right{display:flex;gap:8px}
+.hint{margin-top:13px;color:#87839d;font-size:10px;line-height:1.6}
+.hidden{display:none!important}
+footer{padding:22px 0 30px;color:#6f6b85;font-size:10px;text-align:center}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.shell{width:calc(100% - 24px)}.topbar{min-height:68px}.brand{font-size:12px}.top-actions{gap:5px}.ghost,.primary{padding:0 9px;font-size:10px}main{padding-top:30px}.stats{gap:8px}.stat{padding:14px;min-height:92px}.stat-value{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:18px}}
+</style>
+</head>
+<body>
+<header class="shell topbar">
+  <div class="brand"><span class="mark">P</span><span>PINAKI ETHOS<small>MEMBERS & SUBSCRIPTIONS</small></span></div>
+  <div class="top-actions"><a class="ghost" href="/management">← Management</a><button class="ghost" id="logoutButton" type="button">Log out</button></div>
+</header>
+<main class="shell">
+  <span class="eyebrow">Restricted workspace</span>
+  <h1>Members & subscriptions</h1>
+  <p class="intro">Review member accounts, record plan access, track billing notes, and restrict or restore account sign-in. Changes are saved to the member's Clerk account.</p>
+
+  <div class="notice" id="paymentNotice">
+    Payment gateway is not connected to this console. “Verified” is a manual billing record only, not an automatic payment confirmation. Plan labels are saved to member metadata; feature-level enforcement still needs to be connected in the app.
+  </div>
+  <div class="notice error-notice hidden" id="setupNotice"></div>
+
+  <section class="stats">
+    <article class="panel stat"><div class="stat-label">Members loaded</div><div class="stat-value" id="statTotal">—</div><div class="stat-note">From the current Clerk instance</div></article>
+    <article class="panel stat"><div class="stat-label">Active / trial plans</div><div class="stat-value" id="statActive">—</div><div class="stat-note">In the loaded member list</div></article>
+    <article class="panel stat"><div class="stat-label">Payment records verified</div><div class="stat-value" id="statVerified">—</div><div class="stat-note">Manually marked, not gateway-checked</div></article>
+    <article class="panel stat"><div class="stat-label">Restricted accounts</div><div class="stat-value" id="statBanned">—</div><div class="stat-note">Banned in Clerk</div></article>
+  </section>
+
+  <section class="panel toolbar">
+    <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search members by name, email, or ID..." autocomplete="off"></form>
+    <select id="filterStatus" aria-label="Filter subscription status">
+      <option value="all">All subscription states</option><option value="active">Active</option><option value="trial">Trial</option><option value="pending">Pending</option><option value="paused">Paused</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option><option value="not_set">Not set</option>
+    </select>
+    <button class="ghost" id="refreshButton" type="button">Refresh ↻</button>
+  </section>
+
+  <section class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Member</th><th>Joined</th><th>Plan</th><th>Subscription</th><th>Account</th><th>Manage</th></tr></thead>
+        <tbody id="memberRows"><tr><td colspan="6" class="empty">Loading member accounts...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="load-row"><button class="ghost hidden" id="loadMoreButton" type="button">Load more members</button></div>
+  </section>
+  <p class="hint" id="resultsHint">Loading member directory…</p>
+</main>
+<footer class="shell">Pinaki Ethos · Private management workspace · No member passwords are displayed or stored here</footer>
+
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="dialog">
+    <div class="dialog-head"><div><h2 id="editTitle">Manage member</h2><p id="editEmail"></p></div><button class="close" id="closeModal" type="button" aria-label="Close">×</button></div>
+    <form id="subscriptionForm">
+      <div class="form-grid">
+        <div class="field"><label for="plan">ACCESS PLAN</label><select id="plan"><option>Free</option><option>Infinity</option><option>Team / Collab</option><option>Luxury</option><option>Token-based</option></select></div>
+        <div class="field"><label for="status">SUBSCRIPTION STATUS</label><select id="status"><option value="not_set">Not set</option><option value="active">Active</option><option value="trial">Trial</option><option value="pending">Pending</option><option value="paused">Paused</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select></div>
+        <div class="field"><label for="billingCycle">BILLING CYCLE</label><select id="billingCycle"><option value="none">Not applicable</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="lifetime">Lifetime / one-time</option></select></div>
+        <div class="field"><label for="paymentStatus">PAYMENT RECORD</label><select id="paymentStatus"><option value="not_recorded">Not recorded</option><option value="pending">Pending</option><option value="unverified">Unverified</option><option value="verified">Verified manually</option><option value="refunded">Refunded</option></select></div>
+        <div class="field"><label for="startDate">ACCESS START DATE</label><input id="startDate" type="date"></div>
+        <div class="field"><label for="endDate">ACCESS END DATE</label><input id="endDate" type="date"></div>
+        <div class="field full"><label for="paymentReference">PAYMENT REFERENCE (OPTIONAL)</label><input id="paymentReference" maxlength="120" placeholder="Transaction reference / receipt ID"></div>
+        <div class="field full"><label for="internalNote">PRIVATE MANAGEMENT NOTE</label><textarea id="internalNote" maxlength="500" placeholder="Internal note for the management team"></textarea></div>
+      </div>
+      <p class="hint">Plan and dates are saved as public subscription metadata for the app to read. Payment reference and notes are saved as private Clerk metadata and are not exposed to the member's browser.</p>
+      <div class="form-actions"><button class="danger" id="accountButton" type="button">Restrict account</button><div class="actions-right"><button class="ghost" id="cancelEdit" type="button">Cancel</button><button class="primary" id="saveButton" type="submit">Save changes</button></div></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = "/api/admin-members";
+const members = [];
+let offset = 0;
+let hasMore = false;
+let activeQuery = "";
+let selectedMemberId = "";
+let toastTimer = null;
+
+const rows = document.getElementById("memberRows");
+const modal = document.getElementById("editModal");
+const saveButton = document.getElementById("saveButton");
+const accountButton = document.getElementById("accountButton");
+
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function(char) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char];
+  });
+}
+function showToast(message) {
+  const box = document.getElementById("toast");
+  box.textContent = message;
+  box.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ box.style.display = "none"; }, 3200);
+}
+function dateLabel(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+}
+function statusPill(status) {
+  const value = status || "not_set";
+  const label = value === "not_set" ? "Not set" : value.charAt(0).toUpperCase() + value.slice(1);
+  return '<span class="pill ' + esc(value) + '">' + esc(label) + '</span>';
+}
+function filteredMembers() {
+  const filter = document.getElementById("filterStatus").value;
+  return members.filter(function(user) {
+    const state = (user.subscription && user.subscription.status) || "not_set";
+    return filter === "all" || state === filter;
+  });
+}
+function render() {
+  const visible = filteredMembers();
+  if (!visible.length) {
+    rows.innerHTML = '<tr><td colspan="6" class="empty">No matching members in the loaded records.</td></tr>';
+  } else {
+    rows.innerHTML = visible.map(function(user) {
+      const sub = user.subscription || {};
+      const plan = sub.plan || "Free / not assigned";
+      const email = user.email || "No email address";
+      const initial = (user.name || email || "P").trim().charAt(0).toUpperCase();
+      const avatar = user.imageUrl ? '<img alt="" src="' + esc(user.imageUrl) + '">' : esc(initial);
+      return '<tr>' +
+        '<td><div class="member"><div class="avatar">' + avatar + '</div><div><div class="member-name">' + esc(user.name) + '</div><div class="member-email">' + esc(email) + '</div></div></div></td>' +
+        '<td>' + esc(dateLabel(user.createdAt)) + '</td>' +
+        '<td>' + esc(plan) + '</td>' +
+        '<td>' + statusPill(sub.status) + '</td>' +
+        '<td>' + (user.banned ? '<span class="pill banned">Restricted</span>' : '<span class="pill active">Enabled</span>') + '</td>' +
+        '<td><button class="small-btn" data-manage="' + esc(user.id) + '" type="button">Manage</button></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  document.getElementById("statTotal").textContent = members.length;
+  document.getElementById("statActive").textContent = members.filter(function(u) {
+    const s = u.subscription && u.subscription.status;
+    return s === "active" || s === "trial";
+  }).length;
+  document.getElementById("statVerified").textContent = members.filter(function(u) {
+    return u.billing && u.billing.paymentStatus === "verified";
+  }).length;
+  document.getElementById("statBanned").textContent = members.filter(function(u){ return u.banned; }).length;
+  document.getElementById("loadMoreButton").classList.toggle("hidden", !hasMore);
+  document.getElementById("resultsHint").textContent =
+    "Showing " + members.length + " member record(s) from this Clerk instance" +
+    (activeQuery ? " matching the current search." : ".") +
+    (hasMore ? " More records are available." : "");
+}
+async function requestJson(url, options) {
+  const response = await fetch(url, Object.assign({
+    credentials: "same-origin",
+    cache: "no-store"
+  }, options || {}));
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok || !data.ok) {
+    const error = new Error(data.error || "The request could not be completed.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+async function verifyManagementSession() {
+  const result = await requestJson("/api/admin-auth", {method:"GET"});
+  if (!result.authenticated) {
+    window.location.replace("/management");
+    return false;
+  }
+  return true;
+}
+async function loadMembers(reset) {
+  if (reset) {
+    offset = 0;
+    hasMore = false;
+    members.length = 0;
+    rows.innerHTML = '<tr><td colspan="6" class="empty">Loading member accounts...</td></tr>';
+  }
+  document.getElementById("refreshButton").disabled = true;
+  document.getElementById("loadMoreButton").disabled = true;
+  try {
+    const params = new URLSearchParams({limit:"50",offset:String(offset)});
+    if (activeQuery) params.set("q", activeQuery);
+    const data = await requestJson(API + "?" + params.toString(), {method:"GET"});
+    members.push.apply(members, data.users || []);
+    offset = members.length;
+    hasMore = Boolean(data.hasMore);
+    render();
+  } catch (error) {
+    rows.innerHTML = '<tr><td colspan="6" class="empty">' + esc(error.message) + '</td></tr>';
+    if (error.status === 503) {
+      const notice = document.getElementById("setupNotice");
+      notice.textContent = error.message;
+      notice.classList.remove("hidden");
+    } else if (error.status === 401) {
+      window.location.replace("/management");
+    }
+  } finally {
+    document.getElementById("refreshButton").disabled = false;
+    document.getElementById("loadMoreButton").disabled = false;
+  }
+}
+function openEditor(userId) {
+  const user = members.find(function(item){ return item.id === userId; });
+  if (!user) return;
+  selectedMemberId = user.id;
+  const sub = user.subscription || {};
+  const billing = user.billing || {};
+  document.getElementById("editTitle").textContent = user.name || "Manage member";
+  document.getElementById("editEmail").textContent = (user.email || "No email") + " · " + user.id;
+  document.getElementById("plan").value = sub.plan || "Free";
+  document.getElementById("status").value = sub.status || "not_set";
+  document.getElementById("billingCycle").value = sub.billingCycle || "none";
+  document.getElementById("paymentStatus").value = billing.paymentStatus || "not_recorded";
+  document.getElementById("startDate").value = sub.startDate || "";
+  document.getElementById("endDate").value = sub.endDate || "";
+  document.getElementById("paymentReference").value = billing.reference || "";
+  document.getElementById("internalNote").value = billing.note || "";
+  accountButton.textContent = user.banned ? "Restore account access" : "Restrict account";
+  accountButton.dataset.suspended = user.banned ? "false" : "true";
+  accountButton.classList.toggle("danger", !user.banned);
+  modal.classList.add("open");
+}
+function closeEditor() {
+  modal.classList.remove("open");
+  selectedMemberId = "";
+}
+rows.addEventListener("click", function(event) {
+  const button = event.target.closest("[data-manage]");
+  if (button) openEditor(button.dataset.manage);
+});
+document.getElementById("filterStatus").addEventListener("change", render);
+document.getElementById("searchForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  activeQuery = document.getElementById("searchInput").value.trim();
+  document.getElementById("setupNotice").classList.add("hidden");
+  loadMembers(true);
+});
+document.getElementById("refreshButton").addEventListener("click", function(){ loadMembers(true); });
+document.getElementById("loadMoreButton").addEventListener("click", function(){ loadMembers(false); });
+document.getElementById("closeModal").addEventListener("click", closeEditor);
+document.getElementById("cancelEdit").addEventListener("click", closeEditor);
+modal.addEventListener("click", function(event){ if (event.target === modal) closeEditor(); });
+document.addEventListener("keydown", function(event){ if (event.key === "Escape") closeEditor(); });
+
+document.getElementById("subscriptionForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  if (!selectedMemberId) return;
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving…";
+  try {
+    const data = await requestJson(API, {
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        userId:selectedMemberId,
+        subscription:{
+          plan:document.getElementById("plan").value,
+          status:document.getElementById("status").value,
+          billingCycle:document.getElementById("billingCycle").value,
+          startDate:document.getElementById("startDate").value,
+          endDate:document.getElementById("endDate").value
+        },
+        billing:{
+          paymentStatus:document.getElementById("paymentStatus").value,
+          reference:document.getElementById("paymentReference").value,
+          note:document.getElementById("internalNote").value
+        }
+      })
+    });
+    const index = members.findIndex(function(u){ return u.id === selectedMemberId; });
+    if (index >= 0) members[index] = data.user;
+    closeEditor();
+    render();
+    showToast("Member subscription record saved.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save changes";
+  }
+});
+accountButton.addEventListener("click", async function() {
+  if (!selectedMemberId) return;
+  const suspended = accountButton.dataset.suspended === "true";
+  const user = members.find(function(u){ return u.id === selectedMemberId; });
+  const verb = suspended ? "restrict sign-in for" : "restore sign-in for";
+  if (!window.confirm("Are you sure you want to " + verb + " " + (user ? user.email : "this member") + "?")) return;
+  accountButton.disabled = true;
+  accountButton.textContent = "Updating…";
+  try {
+    const data = await requestJson(API, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"account",userId:selectedMemberId,suspended:suspended})
+    });
+    const index = members.findIndex(function(u){ return u.id === selectedMemberId; });
+    if (index >= 0) members[index] = data.user;
+    closeEditor();
+    render();
+    showToast(data.message);
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    accountButton.disabled = false;
+  }
+});
+document.getElementById("logoutButton").addEventListener("click", async function() {
+  try { await fetch("/api/admin-auth",{method:"DELETE",credentials:"same-origin"}); }
+  finally { window.location.replace("/management"); }
+});
+
+(async function start() {
+  try {
+    if (await verifyManagementSession()) await loadMembers(true);
+  } catch (error) {
+    window.location.replace("/management");
+  }
+})();
+</script>
+</body>
+</html>
