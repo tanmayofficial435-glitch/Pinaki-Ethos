@@ -12,6 +12,10 @@
   },
   "rewrites": [
     {
+      "source": "/favicon.ico",
+      "destination": "/favicon.svg"
+    },
+    {
       "source": "/management",
       "destination": "/internal/management.html"
     },
