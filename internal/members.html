@@ -55,7 +55,7 @@ $("loadMore").hidden=!hasMore;$("meta").textContent="Showing "+members.length+" 
 }
 async function load(reset){if(busy)return;busy=true;$("refresh").disabled=true;$("loadMore").disabled=true;if(reset){offset=0;members=[];$("rows").innerHTML='<tr><td colspan="5" class="empty">Loading registered accounts…</td></tr>';}
 $("notice").style.display="none";
-try{const response=await fetch(API+"?limit=100&offset="+offset,{credentials:"same-origin",cache:"no-store"});const data=await response.json().catch(()=>({}));if(response.status===401){throw new Error("Your management session has expired. Return to Management and sign in again.");}if(!response.ok||!data.ok){throw new Error(data.error||"Could not load registered accounts.");}
+try{const authResponse=await fetch("/api/admin-auth",{credentials:"same-origin",cache:"no-store"});const auth=await authResponse.json().catch(()=>({}));if(!authResponse.ok||!auth.authenticated){window.location.replace("/management?next=members");return;}const response=await fetch(API+"?limit=100&offset="+offset,{credentials:"same-origin",cache:"no-store"});const data=await response.json().catch(()=>({}));if(response.status===401){window.location.replace("/management?next=members");return;}if(!response.ok||!data.ok){throw new Error(data.error||"Could not load registered accounts.");}
 members=members.concat(Array.isArray(data.users)?data.users:[]);offset+=Number(data.limit)||100;hasMore=Boolean(data.hasMore);render();
 }catch(e){$("notice").textContent=e.message||"Member directory could not be loaded.";$("notice").style.display="block";if(reset)$("rows").innerHTML='<tr><td colspan="5" class="empty">Unable to load registered accounts.</td></tr>';}
 finally{busy=false;$("refresh").disabled=false;$("loadMore").disabled=false;}}
