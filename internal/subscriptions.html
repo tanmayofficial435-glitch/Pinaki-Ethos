@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico">
 <title>Members & Subscriptions | Pinaki Ethos</title>
 <style>
 :root{color-scheme:dark;--bg:#080812;--panel:rgba(20,19,39,.88);--line:rgba(181,164,255,.14);--muted:#9996b4;--text:#f5f3ff;--purple:#9b7bff;--cyan:#56d8e8;--green:#55d6a1;--red:#ff8295;--amber:#ffd18a}
@@ -110,6 +111,48 @@ td{padding:14px 16px;border-bottom:1px solid #edf0f3;color:#344054}tbody tr:hove
 .form-actions{border-color:#e5e9ef}.toast{border-radius:8px;background:#1d3448;border-color:#1d3448}
 footer{color:#98a2b3}
 @media(max-width:580px){.shell{width:calc(100% - 28px)}h1{font-size:27px}.topbar{min-height:64px}}
+
+
+/* Complete light theme for the subscription workspace */
+:root{color-scheme:light;--bg:#f5f7fa;--panel:#fff;--line:#e4e8ee;--muted:#667085;--text:#17212f;--purple:#344e63;--cyan:#527a8a;--green:#16845b;--red:#b42318;--amber:#9a6700}
+body{background:#f5f7fa;color:#17212f}
+.topbar{border-color:#e4e8ee}
+.brand{color:#1d2939}.mark{background:#263f55;box-shadow:none;border-radius:9px}
+.brand small{color:#667085}
+.ghost,.primary,.danger{border-radius:7px;box-shadow:none}
+.ghost{border-color:#d7dee7;background:#fff;color:#344054}.ghost:hover{border-color:#9aaaba;background:#f8fafc}
+.primary{background:#263f55;color:#fff}.primary:hover{background:#1b3144}
+.danger{background:#fff5f5;color:#b42318;border-color:#f1c7c7}
+.eyebrow{padding:0;border:0;border-radius:0;background:transparent;color:#526579;letter-spacing:1.2px}
+h1{color:#172b3a;letter-spacing:-1.1px}
+.intro{color:#667085}
+.panel{border:1px solid #e3e8ee;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.stat-label{color:#667085}.stat-value{color:#1d3448}.stat-note{color:#98a2b3}
+input,select,textarea{border:1px solid #d7dee7;border-radius:7px;color:#17212f;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#527a8a;box-shadow:0 0 0 3px rgba(82,122,138,.12)}
+select option{background:#fff;color:#17212f}
+th{background:#f8fafb;color:#667085;border-color:#e5e9ef}
+td{color:#344054;border-color:#edf0f3}
+tbody tr:hover{background:#fafbfd}
+.avatar{background:#eaf0f4;color:#334e68;border-radius:8px}
+.member-name{color:#1d2939}.member-email{color:#667085}
+.pill{border-radius:5px;background:#f2f4f7;color:#475467}
+.pill.active,.pill.verified{background:#e8f5ef;color:#16704c}
+.pill.trial,.pill.pending,.pill.unverified{background:#fff5df;color:#8a5a00}
+.pill.paused,.pill.expired,.pill.cancelled,.pill.banned{background:#fff0f0;color:#b42318}
+.small-btn{border-radius:6px;border-color:#d7dee7;background:#f8fafc;color:#344054}
+.small-btn:hover{border-color:#aab7c4;background:#eef3f6}
+.empty{color:#667085}
+.notice{border-color:#f0dfb3;border-radius:7px;background:#fff9eb;color:#795b20}
+.error-notice{border-color:#f1c7c7;background:#fff5f5;color:#b42318}
+.toast{border:1px solid #263f55;border-radius:8px;background:#1d3448;color:#fff;box-shadow:0 12px 32px rgba(16,24,40,.18)}
+.modal{background:rgba(23,33,47,.36);backdrop-filter:blur(4px)}
+.dialog{border:1px solid #e1e6ec;border-radius:12px;background:#fff;box-shadow:0 24px 70px rgba(16,24,40,.2)}
+.dialog-head h2{color:#172b3a}.dialog-head p,.hint{color:#667085}
+.close{border-radius:7px;border-color:#d7dee7;background:#fff;color:#475467}
+.field label{color:#475467}
+.form-actions{border-color:#e5e9ef}
+footer{color:#98a2b3}
 
 </style>
 </head>
@@ -272,9 +315,8 @@ async function requestJson(url, options) {
   return data;
 }
 async function verifyManagementSession() {
-  // The member API is the authoritative session check. Avoid a second,
-  // separate auth request that can race a just-issued login cookie.
-  return true;
+  const data = await requestJson("/api/admin-auth", {method:"GET"});
+  return Boolean(data.authenticated);
 }
 async function loadMembers(reset) {
   if (reset) {
@@ -421,10 +463,18 @@ document.getElementById("logoutButton").addEventListener("click", async function
 
 (async function start() {
   try {
-    if (await verifyManagementSession()) await loadMembers(true);
+    if (await verifyManagementSession()) {
+      await loadMembers(true);
+    } else {
+      const notice = document.getElementById("setupNotice");
+      notice.textContent = "Your management session has expired. Sign in again from the Management Console.";
+      notice.classList.remove("hidden");
+    }
   } catch (error) {
     const notice = document.getElementById("setupNotice");
-    notice.textContent = "Could not verify management access. Refresh the page or sign in again from Management.";
+    notice.textContent = error.status === 401
+      ? "Your management session has expired. Sign in again from the Management Console."
+      : "Could not verify management access. Please refresh and try again.";
     notice.classList.remove("hidden");
   }
 })();
