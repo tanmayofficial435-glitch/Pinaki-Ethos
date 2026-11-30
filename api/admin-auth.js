@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 
 const COOKIE_NAME = "pe_admin_session";
+const LEGACY_COOKIE_NAME = "__Host-pe_admin_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const ADMIN_PASSWORD_MIN_LENGTH = 12;
 const ADMIN_SESSION_SECRET_MIN_LENGTH = 64;
@@ -59,7 +60,7 @@ function createSessionToken() {
 function hasValidSession(req) {
     if (!isConfigured()) return false;
 
-    const token = getCookie(req, COOKIE_NAME);
+    const token = getCookie(req, COOKIE_NAME) || getCookie(req, LEGACY_COOKIE_NAME);
     const parts = token.split(".");
     if (parts.length !== 2) return false;
 
