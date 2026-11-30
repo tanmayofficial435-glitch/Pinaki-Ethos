@@ -5,45 +5,49 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinaki Ethos — Checkout</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f6fa;color:#202238;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-nav{height:72px;background:#fff;border-bottom:1px solid #e8eaf0;padding:0 max(5%,calc((100% - 1040px)/2));display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:21px;font-weight:800}.brand span{color:#7252d6}nav a{color:#65697b;text-decoration:none;font-weight:650;font-size:14px}
-main{width:min(1040px,92%);margin:58px auto;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
-h1{font-size:38px;letter-spacing:-1.2px;margin:8px 0}.sub{color:#777b8e;line-height:1.6;margin:0 0 26px}.eyebrow{color:#7252d6;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
-.panel{background:#fff;border:1px solid #e7e9f0;border-radius:17px;padding:26px;box-shadow:0 12px 35px #2022380b}
-.panel h2{font-size:18px;margin:0 0 18px}.row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #eff0f4;font-size:14px}.row span:first-child{color:#777b8e}.row strong{text-align:right}
-.total{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:15px;font-weight:750}.total strong{font-size:27px;color:#6546c5}
-.status{margin-top:22px;border:1px solid #f0dfb5;background:#fff8e8;color:#77571d;border-radius:12px;padding:16px;font-size:13px;line-height:1.6}
-.status strong{display:block;margin-bottom:5px}
-.actions{display:flex;gap:10px;margin-top:20px}.btn{display:inline-block;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:13px 16px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:#6546c5;color:#fff}.secondary{background:#f0f1f5;color:#4e5262}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f5f6fa;color:#202238;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+nav{height:66px;background:#fff;border-bottom:1px solid #e8eaf0;padding:0 max(5%,calc((100% - 760px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.4px}.brand span{color:#7252d6}
+nav a{color:#65697b;text-decoration:none;font-weight:650;font-size:14px}
+main{width:min(700px,92%);margin:46px auto 72px}
+.eyebrow{color:#7252d6;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:clamp(29px,4vw,36px);letter-spacing:-1.1px;margin:9px 0}
+.intro{color:#777b8e;line-height:1.6;font-size:15px;margin:0 0 24px;max-width:620px}
+.panel{background:#fff;border:1px solid #e7e9f0;border-radius:16px;padding:26px;box-shadow:0 10px 28px #20223809}
+.panel h2{font-size:18px;margin:0 0 14px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #eff0f4;font-size:14px}
+.row[hidden]{display:none!important}
+.row span:first-child{color:#777b8e}.row strong{text-align:right}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:19px;font-size:15px;font-weight:750}
+.total strong{font-size:26px;color:#6546c5}
+.status{margin-top:21px;border:1px solid #f0dfb5;background:#fff8e8;color:#77571d;border-radius:11px;padding:14px 15px;font-size:13px;line-height:1.55}
+.status strong{display:block;margin-bottom:4px}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{display:inline-block;text-align:center;text-decoration:none;border:0;border-radius:9px;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer}
+.primary{background:#6546c5;color:#fff}.secondary{background:#f0f1f5;color:#4e5262}
 .primary:disabled{opacity:.45;cursor:not-allowed}
-.small{color:#888b9a;font-size:12px;line-height:1.6;margin-top:18px}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:35px auto}h1{font-size:32px}.panel{padding:22px}}
+.small{color:#888b9a;font-size:11px;line-height:1.55;margin:15px 0 0}
+@media(max-width:560px){nav{padding:0 4%}main{margin:32px auto 50px}.panel{padding:20px}h1{font-size:29px}.actions{flex-direction:column}.btn{width:100%}}
 </style>
 </head>
 <body>
 <nav><div class="brand">Pinaki Ethos <span>AI</span></div><a href="pricing.html">Token store</a></nav>
 <main>
-<section>
 <div class="eyebrow">Secure checkout</div>
 <h1>Complete your purchase</h1>
-<p class="sub">Review your token order and payment status. Your token balance must only be credited after the payment provider verifies a successful transaction.</p>
-<div class="panel">
+<p class="intro">Review your token order and payment status. Tokens are added only after a payment provider verifies a successful transaction.</p>
+<section class="panel" aria-live="polite">
 <h2>Order details</h2>
 <div class="row"><span>Item</span><strong id="item">—</strong></div>
 <div class="row"><span>Purchase type</span><strong id="type">—</strong></div>
 <div class="row"><span>Tokens</span><strong id="tokens">—</strong></div>
 <div class="row" id="membersRow" hidden><span>Members</span><strong id="members">—</strong></div>
 <div class="total"><span>Order total</span><strong id="total">₹0</strong></div>
-<div class="status"><strong>Payment gateway not connected</strong>This checkout page is ready to display the order, but Pinaki Ethos does not currently have a verified payment gateway connected. No payment will be collected and no tokens will be added from this page.</div>
+<div class="status"><strong>Payment gateway not connected</strong>This page currently displays your order only. No payment will be collected and no tokens will be credited until a verified payment gateway is integrated.</div>
 <div class="actions"><a class="btn secondary" href="pricing.html">Return to token store</a><button class="btn primary" id="payButton" disabled>Payment unavailable</button></div>
-<p class="small">Never share card details, UPI PINs or banking passwords on this page. Payment activation requires a server-side gateway integration and verified payment webhook.</p>
-</div>
+<p class="small">Payment activation requires a secure server-side gateway integration and verified payment confirmation. Never enter or share your UPI PIN or banking password here.</p>
 </section>
-<aside class="panel">
-<h2>Order protection</h2>
-<p class="sub" style="margin:0">Your order summary is read from the selection made in the Pinaki Ethos token store. This page does not trust a browser-side “paid” flag and cannot grant tokens on its own.</p>
-</aside>
 </main>
 <script>
 (function(){
