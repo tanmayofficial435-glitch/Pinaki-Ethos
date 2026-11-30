@@ -665,3 +665,33 @@ document.addEventListener("DOMContentLoaded", function () {
     updateLoginStatus();
 
 });
+
+// ------------------------------------------------------------
+// PRIVATE MANAGEMENT SHORTCUT
+// Option/Alt + Shift + P opens the hidden management portal.
+// ------------------------------------------------------------
+(function installManagementShortcut() {
+    if (window.__pinakiManagementShortcut) return;
+    window.__pinakiManagementShortcut = true;
+
+    document.addEventListener("keydown", function (event) {
+        const target = event.target;
+        const typing = target && (
+            target.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+        );
+
+        if (
+            typing ||
+            event.repeat ||
+            !event.altKey ||
+            !event.shiftKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.code !== "KeyP"
+        ) return;
+
+        event.preventDefault();
+        window.location.assign("/management");
+    });
+})();
