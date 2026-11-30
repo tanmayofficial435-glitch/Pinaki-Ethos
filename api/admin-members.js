@@ -116,6 +116,7 @@ function publicUser(user) {
             user.username || getPrimaryEmail(user).split("@")[0] || "Pinaki Ethos member",
         email: getPrimaryEmail(user),
         createdAt: user.created_at ? new Date(user.created_at).toISOString() : null,
+        lastSignInAt: user.last_sign_in_at ? new Date(user.last_sign_in_at).toISOString() : null,
         imageUrl: user.image_url || "",
         banned: Boolean(user.banned),
         locked: Boolean(user.locked),
