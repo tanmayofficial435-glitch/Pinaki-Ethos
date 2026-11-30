@@ -294,11 +294,17 @@
                 });
                 const data = await response.json();
                 if (response.ok && data.authenticated) {
+                    passwordInput.disabled = false;
+                    loginButton.disabled = false;
                     showDashboard(data);
-                } else if (response.status === 503) {
-                    showLogin("The portal is not configured yet. Contact the site owner.");
+                } else if (response.ok && data.configured === false) {
+                    passwordInput.disabled = true;
+                    loginButton.disabled = true;
+                    showLogin(data.error || "Management sign-in is awaiting setup.");
                 } else {
-                    showLogin("");
+                    passwordInput.disabled = false;
+                    loginButton.disabled = false;
+                    showLogin(data.error || "");
                 }
             } catch {
                 showLogin("Could not contact the management service. Refresh and try again.");
