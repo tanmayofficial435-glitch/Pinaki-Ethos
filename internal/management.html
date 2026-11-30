@@ -78,12 +78,27 @@
         h2 { margin: 10px 0 8px; font-size: 22px; letter-spacing: -.7px; }
         .panel-copy { color: var(--muted); font-size: 13px; line-height: 1.65; }
         label { display: block; margin: 23px 0 8px; color: #d8d4ed; font-size: 12px; font-weight: 750; }
+        .autofill-username {
+            position: absolute !important; width: 1px !important; height: 1px !important;
+            padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+            clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important;
+        }
+        .password-input-wrap { position: relative; }
         input {
-            width: 100%; min-height: 50px; padding: 0 14px;
+            width: 100%; min-height: 50px; padding: 0 76px 0 14px;
             border: 1px solid rgba(181,164,255,.2); border-radius: 12px;
             outline: none; color: white; background: rgba(3,3,13,.55);
         }
         input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(155,123,255,.13); }
+        .password-visibility {
+            position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+            min-width: 54px; min-height: 34px; padding: 0 8px;
+            border: 0; border-radius: 8px; color: #c6b7ff;
+            background: rgba(155,123,255,.10); font-size: 11px; font-weight: 800;
+            cursor: pointer;
+        }
+        .password-visibility:hover { background: rgba(155,123,255,.18); }
+        .password-visibility:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
         .primary {
             width: 100%; min-height: 49px; margin-top: 15px; border: 0;
             border-radius: 12px; color: #fff; font-size: 13px; font-weight: 850;
@@ -158,8 +173,12 @@
                 <h2>Sign in to continue</h2>
                 <p class="panel-copy">This portal is not linked from the public website. Access is verified by the server.</p>
                 <form id="loginForm">
+                    <input class="autofill-username" type="text" name="username" id="username" value="management" autocomplete="username" aria-hidden="true" tabindex="-1" readonly>
                     <label for="password">Management password</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" maxlength="4096" required>
+                    <div class="password-input-wrap">
+                        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="4096" required>
+                        <button class="password-visibility" id="togglePassword" type="button" aria-controls="password" aria-pressed="false">Show</button>
+                    </div>
                     <button class="primary" id="loginButton" type="submit">Unlock management console</button>
                     <p class="message" id="loginMessage" role="status" aria-live="polite"></p>
                 </form>
@@ -230,6 +249,16 @@
         const loginForm = document.getElementById("loginForm");
         const loginButton = document.getElementById("loginButton");
         const loginMessage = document.getElementById("loginMessage");
+        const passwordInput = document.getElementById("password");
+        const togglePasswordButton = document.getElementById("togglePassword");
+
+        togglePasswordButton.addEventListener("click", () => {
+            const reveal = passwordInput.type === "password";
+            passwordInput.type = reveal ? "text" : "password";
+            togglePasswordButton.textContent = reveal ? "Hide" : "Show";
+            togglePasswordButton.setAttribute("aria-pressed", String(reveal));
+            passwordInput.focus();
+        });
         const logoutButton = document.getElementById("logoutButton");
         const refreshButton = document.getElementById("refreshButton");
 
@@ -297,7 +326,10 @@
                     throw new Error(data.error || "Access could not be verified.");
                 }
 
-                document.getElementById("password").value = "";
+                passwordInput.value = "";
+                passwordInput.type = "password";
+                togglePasswordButton.textContent = "Show";
+                togglePasswordButton.setAttribute("aria-pressed", "false");
                 loginForm.reset();
                 await checkSession();
             } catch (error) {
