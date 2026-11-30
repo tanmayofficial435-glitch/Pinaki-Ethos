@@ -2252,5 +2252,35 @@ const creationLabels = {
         );
     </script>
 
+    <script>
+    // Private management shortcut: Option/Alt + Shift + P.
+    // Ignore keystrokes while the visitor is entering text.
+    (function installManagementShortcut() {
+        if (window.__pinakiManagementShortcut) return;
+        window.__pinakiManagementShortcut = true;
+
+        document.addEventListener("keydown", function (event) {
+            const target = event.target;
+            const typing = target && (
+                target.isContentEditable ||
+                ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+            );
+
+            if (
+                typing ||
+                event.repeat ||
+                !event.altKey ||
+                !event.shiftKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.code !== "KeyP"
+            ) return;
+
+            event.preventDefault();
+            window.location.assign("/management");
+        });
+    })();
+    </script>
+
 </body>
 </html>
