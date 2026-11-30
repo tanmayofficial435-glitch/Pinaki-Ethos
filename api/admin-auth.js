@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 
-const COOKIE_NAME = "__Host-pe_admin_session";
+const COOKIE_NAME = "pe_admin_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const ADMIN_PASSWORD_MIN_LENGTH = 12;
 const ADMIN_SESSION_SECRET_MIN_LENGTH = 64;
@@ -110,14 +110,14 @@ function setSessionCookie(res, token) {
         "Set-Cookie",
         COOKIE_NAME + "=" + token +
         "; Path=/; Max-Age=" + SESSION_TTL_SECONDS +
-        "; HttpOnly; Secure; SameSite=Strict"
+        "; HttpOnly; Secure; SameSite=Lax"
     );
 }
 
 function clearSessionCookie(res) {
     res.setHeader(
         "Set-Cookie",
-        COOKIE_NAME + "=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"
+        COOKIE_NAME + "=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"
     );
 }
 
