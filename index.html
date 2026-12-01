@@ -2200,23 +2200,9 @@ overflow-y: auto;
                 backButton.addEventListener("click", function() {
                     document.getElementById("createStepOne").hidden = false;
                     document.getElementById("createStepTwo").hidden = true;
-                    document.getElementById("createStepThree").hidden = true;
+
                 });
             }
-
-            const methodBack = document.getElementById("createMethodBack");
-            if (methodBack) {
-                methodBack.addEventListener("click", function() {
-                    document.getElementById("createStepTwo").hidden = false;
-                    document.getElementById("createStepThree").hidden = true;
-                });
-            }
-
-            const methodOwn = document.getElementById("methodOwn");
-            if (methodOwn) methodOwn.addEventListener("click", openSelfCreator);
-
-            const methodAI = document.getElementById("methodAI");
-            if (methodAI) methodAI.addEventListener("click", openAICreator);
 
             const createWithAIButton = document.getElementById("createWithAIButton");
             if (createWithAIButton) {
@@ -2241,29 +2227,6 @@ overflow-y: auto;
         event.preventDefault();
 
         const tool = button.dataset.tool;
-
-        // LOGO HAS ITS OWN DEDICATED PAGE
-        if (tool === "logo") {
-
-            localStorage.setItem(
-                "prismCreateMode",
-                "ai"
-            );
-
-            localStorage.setItem(
-                "prismCreateTool",
-                "logo"
-            );
-
-            localStorage.setItem(
-                "prismCreationLabel",
-                "Make a Logo"
-            );
-
-            window.location.href = "logo.html";
-
-            return;
-        }
 
         selectCreateTool(tool);
 
