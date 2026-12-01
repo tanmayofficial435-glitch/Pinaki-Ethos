@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Video Script Writer | Pinaki Ethos</title>
+<link rel="stylesheet" href="/professional.css">
+<style>
+:root{--paper:#fffef9;--ink:#344438;--muted:#718071;--line:#e2e7dc;--sage:#829779}
+*{box-sizing:border-box}body{margin:0;background:#f3f2e9;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{height:66px;background:#fffef9;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;color:#344638;text-decoration:none}.brand span{color:#829779}.back{color:#60745d;text-decoration:none;font-size:13px;font-weight:650}
+main{max-width:1100px;margin:30px auto;padding:0 22px 50px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#71876a;font-weight:800}.heading h1{margin:8px 0 5px;font-family:Georgia,serif;font-size:36px;font-weight:500}.heading p{margin:0;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #dce3d6;background:#fffef9;color:#536552;padding:9px 13px;border-radius:8px;font-weight:650;cursor:pointer}.btn.primary{background:#829779;color:white;border-color:#829779}
+.workspace{background:#e9eadf;border:1px solid #e0e4d9;border-radius:14px;padding:15px;box-shadow:0 12px 35px #52634b0d}
+.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px;background:#fffef9;border:1px solid var(--line);border-radius:9px 9px 0 0}
+.toolbar button,.toolbar select,.toolbar input{height:32px;min-width:32px;border:1px solid transparent;background:transparent;color:#536552;border-radius:5px;padding:0 8px;cursor:pointer}
+.toolbar button:hover{background:#edf1e7}.toolbar select{border-color:#e5e9e0;background:#fffef9}.toolbar .sep{height:22px;width:1px;background:#e5e9e0;margin:0 4px}
+.doc-meta{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;background:#fafaf5;border-left:1px solid var(--line);border-right:1px solid var(--line);color:#8a9588;font-size:11px}
+.paper-wrap{background:#dfe3d9;padding:24px;display:flex;justify-content:center;border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;min-height:70vh}
+#document{width:min(100%,790px);min-height:950px;background:#fff;color:#252d27;padding:78px 84px;box-shadow:0 5px 22px #34443812;outline:none;font-family:Arial,sans-serif;font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+#document:focus{box-shadow:0 5px 22px #34443812,0 0 0 2px #cbd8c2}
+#document h1{font-family:Georgia,serif;font-size:30px;font-weight:500;line-height:1.25;margin:0 0 14px}
+#document h2{font-family:Georgia,serif;font-size:21px;font-weight:500;margin:26px 0 8px}
+#document p{margin:0 0 14px}#document:empty:before{content:attr(data-placeholder);color:#a0a79e}
+.status{font-size:11px;color:#879187;min-width:95px;text-align:right}
+@media(max-width:700px){header{padding:0 14px}.heading{display:block}.heading .actions{margin-top:14px}.paper-wrap{padding:10px}#document{padding:38px 24px;min-height:800px}.heading h1{font-size:30px}}
+@media print{header,.heading,.toolbar,.doc-meta{display:none!important}body,.workspace,.paper-wrap{background:white;border:0;padding:0}main{margin:0;padding:0}#document{box-shadow:none;width:100%;min-height:0;padding:0}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">✦ Pinaki <span>Ethos</span></a><a class="back" href="/">← Back to home</a></header>
+<main>
+<section class="heading">
+ <div><div class="eyebrow">WRITING WORKSPACE</div><h1>Video Script</h1><p>A clean document editor for writing, formatting and organising your script.</p></div>
+ <div class="actions"><button class="btn" id="downloadTxt">Download .txt</button><button class="btn" id="printDoc">Print / PDF</button><button class="btn primary" id="saveDoc">Save in this browser</button></div>
+</section>
+<section class="workspace">
+ <div class="toolbar" role="toolbar" aria-label="Document formatting">
+  <select id="blockFormat" aria-label="Text style"><option value="p">Normal text</option><option value="h1">Title</option><option value="h2">Heading</option><option value="blockquote">Quote</option></select>
+  <span class="sep"></span>
+  <button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="underline" title="Underline"><u>U</u></button>
+  <span class="sep"></span><button data-cmd="insertUnorderedList" title="Bulleted list">• List</button><button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+  <span class="sep"></span><button data-cmd="justifyLeft" title="Align left">Left</button><button data-cmd="justifyCenter" title="Center">Center</button><button data-cmd="undo" title="Undo">↶</button><button data-cmd="redo" title="Redo">↷</button>
+  <span class="status" id="status">Ready</span>
+ </div>
+ <div class="doc-meta"><span>Document · Video script</span><span id="wordCount">0 words</span></div>
+ <div class="paper-wrap"><article id="document" contenteditable="true" spellcheck="true" data-placeholder="Start writing your video script here..."><h1>Video Script</h1><p><br></p></article></div>
+</section>
+</main>
+<script>
+const doc=document.getElementById('document'),status=document.getElementById('status'),count=document.getElementById('wordCount');
+function update(){const t=doc.innerText.trim();const n=t?t.split(/\s+/).length:0;count.textContent=n+' words';}
+doc.addEventListener('input',()=>{update();status.textContent='Editing…';});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{doc.focus();document.execCommand(b.dataset.cmd,false,null);update();}));
+document.getElementById('blockFormat').addEventListener('change',e=>{doc.focus();document.execCommand('formatBlock',false,e.target.value);});
+document.getElementById('saveDoc').addEventListener('click',()=>{try{localStorage.setItem('pinakiVideoScriptDraft',doc.innerHTML);status.textContent='Saved on this device';}catch(e){status.textContent='Could not save';}});
+try{const saved=localStorage.getItem('pinakiVideoScriptDraft');if(saved)doc.innerHTML=saved;}catch(e){}
+document.getElementById('downloadTxt').addEventListener('click',()=>{const blob=new Blob([doc.innerText],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pinaki-video-script.txt';a.click();URL.revokeObjectURL(a.href);});
+document.getElementById('printDoc').addEventListener('click',()=>window.print());
+update();
+</script>
+</body></html>
