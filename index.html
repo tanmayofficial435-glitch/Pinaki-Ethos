@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="yrhMkIy6AZNfQyBV_u-VVyiaK2ibjNoMBZN8MYgDGYM" />
-    <title>Pinaki Ethos — Create. Edit. Imagine.</title>
+    <title>Pinaki Ethos | One Idea. An Entire Creative World.</title>
+    <meta name="description" content="Explore Pinaki Ethos, a creative workspace with AI-assisted and self-directed tools for writing, design, presentations, ideas, video scripts and website creation.">
 
     <style>
         * {
@@ -1444,6 +1445,46 @@ overflow-y: auto;
             nav { padding-left: 5%; padding-right: 5%; }
         }
 
+    
+        /* PINAKI ETHOS — POSITIONING & HOMEPAGE SECTIONS */
+        .pe-hero-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:28px auto 0}
+        .pe-hero-proof span{padding:9px 13px;border:1px solid rgba(91,112,91,.22);border-radius:999px;background:rgba(255,255,255,.55);color:#566451;font-size:11px;font-weight:750;letter-spacing:.04em}
+        .pe-intro-section,.pe-difference-section{max-width:1220px;margin:0 auto;padding:100px 26px}
+        .pe-section-kicker{color:#88764f;font-size:10px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+        .pe-intro-section h2,.pe-workflow-section h2,.pe-difference-section h2,.pe-audience-section h2,.pe-final-cta h2{margin-top:17px;color:#29352d;font-family:var(--pe-display,Georgia,serif);font-size:clamp(38px,5vw,64px);font-weight:500;line-height:1.02;letter-spacing:-.045em}
+        .pe-section-lead{max-width:720px;margin:18px auto 0;color:#68736a;font-size:15px;line-height:1.85}
+        .pe-intro-section{text-align:center}
+        .pe-capability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:48px;text-align:left}
+        .pe-capability-card{min-height:280px;padding:25px 22px;border:1px solid rgba(91,112,91,.17);border-radius:15px;background:rgba(255,254,249,.82);box-shadow:0 12px 35px rgba(64,79,59,.045);transition:transform .2s ease,border-color .2s ease}
+        .pe-capability-card:hover{transform:translateY(-4px);border-color:rgba(136,118,79,.42)}
+        .pe-card-index,.pe-workflow-label{color:#88764f;font-size:9px;font-weight:850;letter-spacing:.15em}
+        .pe-card-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:26px 0 19px;border:1px solid rgba(180,154,104,.32);border-radius:11px;background:#f1f0e6;color:#88764f;font-family:Georgia,serif;font-size:22px}
+        .pe-capability-card h3,.pe-workflow-card h3,.pe-difference-grid h3{color:#29352d;font-size:18px;font-weight:750;letter-spacing:-.025em}
+        .pe-capability-card p,.pe-workflow-card p,.pe-difference-grid p{margin-top:10px;color:#68736a;font-size:12px;line-height:1.8}
+        .pe-capability-card a,.pe-text-link{display:inline-block;margin-top:19px;color:#76623b;font-size:11px;font-weight:850;letter-spacing:.03em}
+        .pe-capability-card a span,.pe-text-link span{margin-left:4px}
+        .pe-workflow-section{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center;padding:100px max(26px,calc((100vw - 1168px)/2));background:linear-gradient(135deg,#e9eddf,#f5f0e4)}
+        .pe-workflow-copy>p{max-width:470px;margin-top:20px;color:#68736a;font-size:14px;line-height:1.9}
+        .pe-workflow-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .pe-workflow-card{min-height:255px;padding:27px 23px;border:1px solid rgba(91,112,91,.2);border-radius:14px;background:#fffef9}
+        .pe-workflow-card-light{background:#f8f7ef}
+        .pe-workflow-symbol{margin:27px 0 18px;color:#88764f;font-size:28px}
+        .pe-difference-section{text-align:center}
+        .pe-difference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px;text-align:left}
+        .pe-difference-grid article{padding:28px 25px;border-top:1px solid rgba(136,118,79,.4);background:rgba(255,254,249,.48)}
+        .pe-difference-grid article>span{display:block;margin-bottom:25px;color:#a18c5e;font-size:10px;font-weight:850;letter-spacing:.14em}
+        .pe-audience-section{padding:45px 26px 95px}
+        .pe-audience-panel{max-width:1168px;margin:0 auto;padding:clamp(30px,5vw,58px);display:grid;grid-template-columns:1.2fr .8fr;gap:42px;align-items:center;border:1px solid rgba(91,112,91,.17);border-radius:16px;background:#fffef9}
+        .pe-audience-panel p{max-width:610px;margin-top:18px;color:#68736a;font-size:14px;line-height:1.9}
+        .pe-audience-tags{display:flex;flex-wrap:wrap;gap:9px}
+        .pe-audience-tags span{padding:10px 13px;border:1px solid rgba(91,112,91,.18);border-radius:999px;background:#f4f4eb;color:#586652;font-size:11px;font-weight:750}
+        .pe-final-cta{padding:100px 24px 115px;text-align:center;background:linear-gradient(180deg,#f0efe5,#e8eddf)}
+        .pe-final-cta p{margin:17px auto 27px;color:#68736a;font-size:14px}
+        .pe-final-cta .primary-btn{display:inline-flex;gap:8px}
+        @media(max-width:900px){.pe-capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pe-workflow-section{grid-template-columns:1fr;gap:35px;padding:75px 26px}.pe-audience-panel{grid-template-columns:1fr}.pe-difference-grid{gap:12px}}
+        @media(max-width:600px){.pe-intro-section,.pe-difference-section{padding:72px 20px}.pe-capability-grid,.pe-workflow-options,.pe-difference-grid{grid-template-columns:1fr}.pe-capability-card{min-height:0}.pe-hero-proof{gap:7px}.pe-hero-proof span{font-size:9px;padding:8px 10px}.pe-final-cta{padding:75px 20px 85px}.pe-audience-section{padding:25px 18px 70px}}
+        @media(prefers-reduced-motion:reduce){.pe-capability-card{transition:none}}
+
     </style>
     <script defer crossorigin="anonymous" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
     <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZGlyZWN0LWltcGFsYS01MzgyLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
@@ -1458,7 +1499,7 @@ overflow-y: auto;
 
     <div class="creator-ribbon" role="note" aria-label="Creators">
         <span class="creator-ribbon-star" aria-hidden="true">✦</span>
-        <span>Made by <strong>Tanmay Satpute</strong> &amp; <strong>Prajwal Ghosh</strong></span>
+        <span>Created by <strong>Tanmay Satpute</strong></span>
         <span class="creator-ribbon-star" aria-hidden="true">✦</span>
     </div>
 
@@ -1519,23 +1560,29 @@ overflow-y: auto;
         <div class="hero-content">
 
             <div class="eyebrow">
-                ✦ One intelligent creative workspace
+                ✦ A creative workspace for ideas in motion
             </div>
 
             <h1>
-                Create.
+                One idea.
                 <span class="gradient-text">
-                    Edit.
+                    An entire
                 </span>
-                Imagine.
+                creative world.
             </h1>
 
             <p>
-                Pinaki Ethos brings powerful creative tools into
-                one futuristic workspace. Write, code, translate,
-                create presentations, generate ideas, and
-                explore AI — all in one place.
+                Move from a first thought to something you can share.
+                Explore tools for writing, visual design, presentations,
+                ideas, video scripts and website creation — with AI
+                assistance when you want it and room to create your
+                own way when you don't.
             </p>
+            <div class="pe-hero-proof">
+                <span>AI-assisted creation</span>
+                <span>Self-directed tools</span>
+                <span>Multiple creative formats</span>
+            </div>
 
             <div class="hero-buttons">
 
@@ -1572,22 +1619,122 @@ overflow-y: auto;
          ABOUT
     ====================================================== -->
 
-    <section class="about-section">
-
-        <h2>
-            Built for curious minds.
-        </h2>
-
-        <p>
-            Pinaki Ethos is a futuristic all-in-one creative
-            platform designed to make experimenting with
-            ideas simple, visual, and fun. Whether you're
-            writing something new, building a project,
-            preparing a presentation, or simply exploring
-            what AI can do, Pinaki Ethos gives you a place to
-            start.
+    <section class="pe-intro-section">
+        <div class="pe-section-kicker">THE PINAKI APPROACH</div>
+        <h2>More than a single-purpose design tool.</h2>
+        <p class="pe-section-lead">
+            Creative work rarely stays in one format. An idea might become a plan,
+            a written piece, a visual, a presentation or a website. Pinaki Ethos brings
+            tools for these different kinds of work together in one place.
         </p>
+        <div class="pe-capability-grid">
+            <article class="pe-capability-card">
+                <span class="pe-card-index">01 / THINK</span>
+                <div class="pe-card-icon">✧</div>
+                <h3>Explore and develop ideas</h3>
+                <p>Use AI assistance, idea tools and mind maps to explore possibilities and organise your thinking.</p>
+                <a href="ideas.html">Explore idea tools <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="pe-capability-card">
+                <span class="pe-card-index">02 / WRITE</span>
+                <div class="pe-card-icon">Aa</div>
+                <h3>Write and communicate</h3>
+                <p>Work with writing, translation and video-script tools for clearer communication.</p>
+                <a href="editor.html">Explore writing tools <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="pe-capability-card">
+                <span class="pe-card-index">03 / DESIGN</span>
+                <div class="pe-card-icon">▧</div>
+                <h3>Create visual content</h3>
+                <p>Explore design, logo and social-content tools, or choose a self-directed creation workflow.</p>
+                <a href="design.html">Explore design tools <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="pe-capability-card">
+                <span class="pe-card-index">04 / BUILD</span>
+                <div class="pe-card-icon">⌘</div>
+                <h3>Build and present</h3>
+                <p>Find tools for presentations, code and website-related projects in the same creative workspace.</p>
+                <a href="features.html">View the tool directory <span aria-hidden="true">↗</span></a>
+            </article>
+        </div>
+    </section>
 
+    <section class="pe-workflow-section">
+        <div class="pe-workflow-copy">
+            <div class="pe-section-kicker">YOUR WORKFLOW, YOUR CHOICE</div>
+            <h2>Start with AI. Or start with a blank page.</h2>
+            <p>
+                Not every project needs the same process. Choose AI-assisted creation
+                when you want help getting started, or choose self-create when you want
+                to shape the work yourself.
+            </p>
+            <a href="features.html" class="pe-text-link">See how the workspace works <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="pe-workflow-options">
+            <article class="pe-workflow-card">
+                <span class="pe-workflow-label">01 · AI-ASSISTED</span>
+                <div class="pe-workflow-symbol">✦</div>
+                <h3>Create with Pinaki</h3>
+                <p>Use the available AI tools to brainstorm, draft, explore and develop a starting point.</p>
+            </article>
+            <article class="pe-workflow-card pe-workflow-card-light">
+                <span class="pe-workflow-label">02 · SELF-DIRECTED</span>
+                <div class="pe-workflow-symbol">✎</div>
+                <h3>Create it yourself</h3>
+                <p>Choose a manual creation route and work directly on your own content.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="pe-difference-section">
+        <div class="pe-section-kicker">WHY PINAKI ETHOS</div>
+        <h2>A broader starting point for creative work.</h2>
+        <p class="pe-section-lead">
+            Specialist platforms can be excellent at one discipline. Pinaki Ethos is being
+            shaped around the wider journey between ideas, words, visuals and projects.
+        </p>
+        <div class="pe-difference-grid">
+            <article>
+                <span>01</span>
+                <h3>Different formats, one destination</h3>
+                <p>Explore a range of creative and productivity tools without treating every new idea as a completely separate starting point.</p>
+            </article>
+            <article>
+                <span>02</span>
+                <h3>AI is an option, not a requirement</h3>
+                <p>Choose an AI-assisted route or a self-directed route based on the work you want to do.</p>
+            </article>
+            <article>
+                <span>03</span>
+                <h3>Designed to keep growing</h3>
+                <p>Pinaki Ethos is being developed as a practical workspace, with clear tools and workflows rather than a list of vague promises.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="pe-audience-section">
+        <div class="pe-audience-panel">
+            <div>
+                <div class="pe-section-kicker">MADE FOR MAKING THINGS</div>
+                <h2>For people with something to create.</h2>
+                <p>
+                    Whether you're learning, planning a project, preparing a presentation,
+                    developing a brand or experimenting with a new idea, start with the
+                    tool that fits the task.
+                </p>
+            </div>
+            <div class="pe-audience-tags" aria-label="Creative use cases">
+                <span>Students</span><span>Independent creators</span><span>Project builders</span>
+                <span>Small teams</span><span>Writers</span><span>Design explorers</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="pe-final-cta">
+        <div class="pe-section-kicker">YOUR NEXT IDEA STARTS HERE</div>
+        <h2>Make room for what you're imagining.</h2>
+        <p>Choose a tool, explore a direction and take your next creative step.</p>
+        <a href="#" class="primary-btn" id="peFinalStartButton">Start creating <span aria-hidden="true">→</span></a>
     </section>
 
 
