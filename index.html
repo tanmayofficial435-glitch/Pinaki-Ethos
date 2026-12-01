@@ -1025,6 +1025,12 @@ overflow-y: auto;
     width: 100%;
 }
 
+/* Keep inactive creation modes genuinely hidden. Author display:grid must not reveal them. */
+.create-tool-grid[hidden],
+.create-step[hidden] {
+    display: none !important;
+}
+
         .create-choice {
             position: relative;
             min-height: 235px;
