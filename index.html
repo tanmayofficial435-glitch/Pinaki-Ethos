@@ -1527,6 +1527,8 @@ overflow-y: auto;
                 Features
             </a>
 
+            <a href="campaign-studio.html">Campaign Studio</a>
+
             <a href="pricing.html" class="pricing-nav-link">
                 Pricing
             </a>
@@ -1730,7 +1732,33 @@ overflow-y: auto;
         </div>
     </section>
 
-    <section class="pe-final-cta">
+    <section class="pe-campaign-feature" aria-labelledby="peCampaignHeading">
+  <div class="pe-campaign-copy">
+    <div class="pe-section-kicker">INTRODUCING CAMPAIGN STUDIO</div>
+    <h2 id="peCampaignHeading">One brief. A campaign that connects.</h2>
+    <p>Build a consistent creative direction across posters, social posts, stories, short videos and more. Generate a first draft, edit the copy, then export your campaign pack.</p>
+    <a class="primary-btn" href="campaign-studio.html">Explore Campaign Studio <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="pe-campaign-preview" aria-label="Campaign Studio capabilities">
+    <div class="pe-preview-top"><span>PINAKI / CAMPAIGN STUDIO</span><span>01 — 05</span></div>
+    <div class="pe-preview-title">ONE IDEA.<br><span>MANY TOUCHPOINTS.</span></div>
+    <div class="pe-preview-grid"><span>01&nbsp; Campaign concept</span><span>02&nbsp; Social copy</span><span>03&nbsp; Story sequence</span><span>04&nbsp; Video script</span></div>
+  </div>
+</section>
+<style>
+.pe-campaign-feature{max-width:1120px;margin:0 auto 95px;padding:clamp(26px,5vw,54px);display:grid;grid-template-columns:1.05fr .95fr;gap:35px;align-items:center;border:1px solid rgba(167,139,250,.2);border-radius:28px;background:radial-gradient(circle at 90% 5%,rgba(34,211,238,.12),transparent 40%),linear-gradient(135deg,rgba(124,58,237,.12),rgba(255,255,255,.025))}
+.pe-campaign-copy h2{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-1.8px;margin:13px 0}
+.pe-campaign-copy p{max-width:540px;line-height:1.75;opacity:.7;margin:0 0 24px}
+.pe-campaign-preview{min-height:260px;padding:24px;border-radius:20px;background:linear-gradient(145deg,#18152b,#0d1824);border:1px solid rgba(255,255,255,.13);box-shadow:0 22px 60px #0004}
+.pe-preview-top{display:flex;justify-content:space-between;color:#a9a2bf;font-size:9px;letter-spacing:1.5px;font-weight:800}
+.pe-preview-title{font-size:clamp(28px,4vw,42px);font-weight:950;letter-spacing:-2px;line-height:.98;margin:40px 0 25px}
+.pe-preview-title span{color:#79dce8}
+.pe-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pe-preview-grid span{padding:10px;border-radius:9px;background:#ffffff0b;border:1px solid #ffffff12;font-size:11px;color:#ded8ef}
+@media(max-width:760px){.pe-campaign-feature{grid-template-columns:1fr;margin-left:18px;margin-right:18px}.pe-campaign-preview{min-height:230px}}
+</style>
+
+<section class="pe-final-cta">
         <div class="pe-section-kicker">YOUR NEXT IDEA STARTS HERE</div>
         <h2>Make room for what you're imagining.</h2>
         <p>Choose a tool, explore a direction and take your next creative step.</p>
@@ -1864,6 +1892,10 @@ overflow-y: auto;
 
     <button class="create-tool" data-tool="social">
         📱 <span>Social Media Studio</span>
+    </button>
+
+    <button class="create-tool" data-tool="campaign">
+        ✦ <span>Campaign Studio</span>
     </button>
 
     <button class="create-tool" data-tool="magic">
@@ -2269,7 +2301,7 @@ overflow-y: auto;
                 editor:"AI Editor", code:"Code", ppt:"Presentation", translator:"Translation",
                 ideas:"Ideas", ai:"AI Assistant", understand:"Understand My Project",
                 mindmap:"AI Mind Map", coach:"Presentation Coach", design:"AI Design Generator",
-                improve:"Make It Better", social:"Social Media Studio", magic:"Pinaki Ethos Magic",
+                improve:"Make It Better", social:"Social Media Studio", magic:"Pinaki Ethos Magic", campaign:"Campaign Studio",
                 advertisement:"Make an Advertisement", "image-edit":"Edit an Image",
                 instagram:"Make an Instagram Page", website:"Make a Website", poster:"Make a Poster",
                 logo:"Make a Logo", "social-post":"Make a Social Post", "video-script":"Make a Video Script"
@@ -2277,6 +2309,11 @@ overflow-y: auto;
             localStorage.setItem("prismCreateMode", mode);
             localStorage.setItem("prismCreateTool", tool);
             localStorage.setItem("prismCreationLabel", labels[tool] || tool);
+
+            if (tool === "campaign") {
+                window.location.href = "campaign-studio.html";
+                return;
+            }
 
             if (tool === "video-script") {
                 window.location.href = "video-script.html";
@@ -2303,7 +2340,7 @@ overflow-y: auto;
                 translator:"translator.html", ideas:"ideas.html", ai:"ai.html",
                 understand:"understand.html", mindmap:"mindmap.html", coach:"coach.html",
                 design:"design.html", improve:"improve.html", social:"social.html",
-                magic:"magic.html", logo:"logo.html", advertisement:"editor.html",
+                magic:"magic.html", campaign:"campaign-studio.html", logo:"logo.html", advertisement:"editor.html",
                 "image-edit":"editor.html", instagram:"code.html", website:"web.html",
                 poster:"editor.html", "social-post":"social.html"
             };
