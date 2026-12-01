@@ -1734,29 +1734,6 @@ overflow-y: auto;
                 <button class="create-back" id="createFlowBack">← Back</button>
             </div>
 
-            <div class="create-step" id="createStepThree" hidden>
-                <div class="create-badge">✦ CHOOSE HOW TO CREATE</div>
-
-                <h2 id="creationMethodTitle">How do you want to make it?</h2>
-
-                <p id="creationMethodText">Choose whether you want to build it yourself or let Pinaki Ethos help you.</p>
-
-                <div class="create-choice-grid">
-                    <button class="create-choice own-choice" id="methodOwn">
-                        <span class="create-choice-icon">✎</span>
-                        <strong>I’ll make it myself</strong>
-                        <span>Start with a blank canvas and build everything yourself.</span>
-                    </button>
-
-                    <button class="create-choice ai-choice" id="methodAI">
-                        <span class="create-choice-icon">✦</span>
-                        <strong>Let Pinaki Ethos make it</strong>
-                        <span>Tell Pinaki Ethos what you want and get a generated starting point.</span>
-                    </button>
-                </div>
-
-                <button class="create-back" id="createMethodBack">← Back</button>
-            </div>
 
         </div>
     </div>
@@ -2094,8 +2071,6 @@ overflow-y: auto;
 
             stepOne.hidden = false;
             stepTwo.hidden = true;
-            const stepThree = document.getElementById("createStepThree");
-            if (stepThree) stepThree.hidden = true;
             flow.classList.add("show");
             flow.setAttribute("aria-hidden", "false");
         }
@@ -2136,64 +2111,52 @@ overflow-y: auto;
         }
 
         function selectCreateTool(tool) {
-            // Dedicated pages
-if (tool === "logo") {
-    localStorage.setItem("prismCreateMode", "ai");
-    localStorage.setItem("prismCreateTool", "logo");
-    localStorage.setItem("prismCreationLabel", "Make a Logo");
-
-    window.location.href = "logo.html";
-    return;
-}
-            selectedCreateMode = "pending";
-
+            const mode = selectedCreateMode;
+            const labels = {
+                editor:"AI Editor", code:"Code", ppt:"Presentation", translator:"Translation",
+                ideas:"Ideas", ai:"AI Assistant", understand:"Understand My Project",
+                mindmap:"AI Mind Map", coach:"Presentation Coach", design:"AI Design Generator",
+                improve:"Make It Better", social:"Social Media Studio", magic:"Pinaki Ethos Magic",
+                advertisement:"Make an Advertisement", "image-edit":"Edit an Image",
+                instagram:"Make an Instagram Page", website:"Make a Website", poster:"Make a Poster",
+                logo:"Make a Logo", "social-post":"Make a Social Post", "video-script":"Make a Video Script"
+            };
+            localStorage.setItem("prismCreateMode", mode);
             localStorage.setItem("prismCreateTool", tool);
-const creationLabels = {
+            localStorage.setItem("prismCreationLabel", labels[tool] || tool);
 
-    // EXISTING AI TOOLS
-    editor: "AI Editor",
-    code: "Code",
-    ppt: "Presentation",
-    translator: "Translation",
-    ideas: "Ideas",
-    ai: "AI Assistant",
+            if (tool === "video-script") {
+                window.location.href = "video-script.html";
+                return;
+            }
 
-    // NEW AI FEATURES
-    understand: "Understand My Project",
-    mindmap: "AI Mind Map",
-    coach: "Presentation Coach",
-    design: "AI Design Generator",
-    improve: "Make It Better",
-    social: "Social Media Studio",
-    magic: "Pinaki Ethos Magic",
+            if (mode === "self") {
+                const manualPages = {
+                    website:"code.html",
+                    instagram:"self-create.html",
+                    "image-edit":"self-create.html",
+                    advertisement:"self-create.html",
+                    poster:"self-create.html",
+                    logo:"self-create.html",
+                    "social-post":"self-create.html",
+                    ppt:"self-create.html"
+                };
+                window.location.href = manualPages[tool] || "self-create.html";
+                return;
+            }
 
-    // CREATE YOURSELF
-    ppt: "Make a PPT",
-    advertisement: "Make an Advertisement",
-    "image-edit": "Edit an Image",
-    instagram: "Make an Instagram Page",
-    website: "Make a Website",
-    poster: "Make a Poster",
-    logo: "Make a Logo",
-    "social-post": "Make a Social Post",
-    "video-script": "Make a Video Script"
-};
-            const label = creationLabels[tool] || tool;
-            localStorage.setItem("prismCreationLabel", label);
-
-            const stepTwo = document.getElementById("createStepTwo");
-            const stepThree = document.getElementById("createStepThree");
-            const title = document.getElementById("creationMethodTitle");
-            const text = document.getElementById("creationMethodText");
-
-            if (!stepTwo || !stepThree) return;
-
-            title.textContent = "How do you want to make your " + label.toLowerCase() + "?";
-            text.textContent = "Choose whether you want a blank canvas to build yourself or let Pinaki Ethos create a starting version.";
-
-            stepTwo.hidden = true;
-            stepThree.hidden = false;
+            const aiPages = {
+                editor:"editor.html", code:"code.html", ppt:"ppt.html",
+                translator:"translator.html", ideas:"ideas.html", ai:"ai.html",
+                understand:"understand.html", mindmap:"mindmap.html", coach:"coach.html",
+                design:"design.html", improve:"improve.html", social:"social.html",
+                magic:"magic.html", logo:"logo.html", advertisement:"editor.html",
+                "image-edit":"editor.html", instagram:"code.html", website:"web.html",
+                poster:"editor.html", "social-post":"social.html"
+            };
+            window.location.href = aiPages[tool] || "ai.html";
         }
+
         function openSelfCreator() {
             localStorage.setItem("prismCreateMode", "self");
             window.location.href = "editor-choice.html";
