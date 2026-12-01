@@ -2334,16 +2334,17 @@ overflow-y: auto;
 
         function setupCreateFlow() {
             const startButton = document.getElementById("startCreatingButton");
+            const finalStartButton = document.getElementById("peFinalStartButton");
             const closeButton = document.getElementById("createFlowClose");
             const backButton = document.getElementById("createFlowBack");
             const flow = document.getElementById("createFlow");
 
-            if (startButton) {
-                startButton.addEventListener("click", function(event) {
-                    event.preventDefault();
-                    openCreateFlow();
-                });
-            }
+            const openCreateFromButton = function(event) {
+                event.preventDefault();
+                openCreateFlow();
+            };
+            if (startButton) startButton.addEventListener("click", openCreateFromButton);
+            if (finalStartButton) finalStartButton.addEventListener("click", openCreateFromButton);
 
             if (closeButton) {
                 closeButton.addEventListener("click", closeCreateFlow);
