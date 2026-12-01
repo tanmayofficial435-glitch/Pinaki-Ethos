@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10101b">
+  <meta name="description" content="Build a coordinated creative campaign with Pinaki Ethos Campaign Studio. Turn one brief into messaging, social content, a poster direction and a short video script.">
+  <link rel="canonical" href="https://pinaki-ethos.vercel.app/campaign-studio.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Campaign Studio | Pinaki Ethos</title>
+  <link rel="stylesheet" href="/professional.css">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b14;--panel:#151522;--panel2:#1b1a2a;--ink:#f7f5ff;--muted:#aaa6bd;--line:rgba(255,255,255,.1);--accent:#a78bfa;--cyan:#67d9e8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 0%,#39216a66,transparent 34%),radial-gradient(circle at 92% 12%,#075d7060,transparent 28%),var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+    .top{height:72px;padding:0 clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b0b14c9;backdrop-filter:blur(18px);position:sticky;top:0;z-index:5}
+    .brand{font-weight:850;font-size:19px;letter-spacing:-.4px}.brand span{color:var(--accent);margin-right:8px}.top a:last-child{color:#d4c8ff;font-size:13px;font-weight:750}
+    main{width:min(1160px,calc(100% - 36px));margin:0 auto;padding:64px 0 90px}
+    .eyebrow{display:inline-flex;padding:8px 12px;border:1px solid #a78bfa55;border-radius:999px;color:#d4c8ff;background:#a78bfa14;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    h1{font-size:clamp(40px,7vw,72px);line-height:.98;letter-spacing:-.055em;margin:22px 0 18px;max-width:850px}
+    .gradient{background:linear-gradient(90deg,#c4b5fd,#67d9e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .intro{max-width:760px;color:var(--muted);font-size:17px;line-height:1.7;margin:0}
+    .layout{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:22px;margin-top:42px;align-items:start}
+    .panel{background:linear-gradient(150deg,#1b1a2beF,#11111c);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 70px #0003}
+    .panel h2{font-size:19px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 22px}
+    label{display:block;font-size:12px;font-weight:800;color:#d9d4e9;margin:17px 0 8px}
+    textarea,select,input{width:100%;border:1px solid var(--line);background:#0c0c16;color:var(--ink);border-radius:12px;padding:13px;outline:none}
+    textarea:focus,select:focus,input:focus{border-color:#a78bfa99;box-shadow:0 0 0 3px #a78bfa18}
+    #brief{min-height:150px;resize:vertical;line-height:1.55}
+    .channels{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+    .channel{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;color:#ddd8ec;font-size:12px}.channel input{width:auto;accent-color:#a78bfa}
+    .primary,.secondary{border-radius:12px;padding:13px 16px;font-weight:800;cursor:pointer;border:1px solid transparent}
+    .primary{width:100%;margin-top:20px;color:white;background:linear-gradient(110deg,#7042d6,#168da7)}.primary:disabled{opacity:.55;cursor:wait}
+    .secondary{color:#e9e3ff;background:#ffffff0a;border-color:var(--line)}
+    .status{min-height:22px;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
+    .result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.result-head p{margin:0;color:var(--muted);font-size:12px}
+    #output{min-height:460px;width:100%;resize:vertical;line-height:1.7;font-size:14px;white-space:pre-wrap}
+    .result-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+    .hint{font-size:11px;color:#8e89a1;line-height:1.55;margin-top:13px}
+    @media(max-width:800px){main{padding-top:42px}.layout{grid-template-columns:1fr}.top{height:62px}.panel{padding:19px}#output{min-height:340px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/"><span>✦</span>Pinaki Ethos</a><a href="/">← Back to workspace</a></header>
+  <main>
+    <span class="eyebrow">✦ A Pinaki Ethos creative workflow</span>
+    <h1>One brief.<br><span class="gradient">A campaign that connects.</span></h1>
+    <p class="intro">Shape a consistent campaign across channels. Start with your brief, choose where it needs to appear, then refine the generated copy and creative direction in one editable workspace.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="briefTitle">
+        <h2 id="briefTitle">Build your campaign brief</h2>
+        <p class="sub">A little context helps Pinaki create a more coherent campaign. Avoid including private or confidential information.</p>
+        <label for="brief">What are you promoting?</label>
+        <textarea id="brief" maxlength="2500" placeholder="Example: A school science exhibition showcasing student projects about clean energy. The campaign should encourage families to attend."></textarea>
+        <label for="audience">Who is it for?</label>
+        <input id="audience" maxlength="180" placeholder="Students, parents and local families">
+        <label for="goal">Main campaign goal</label>
+        <select id="goal"><option>Build awareness</option><option>Encourage attendance</option><option>Introduce a product or service</option><option>Share an announcement</option><option>Grow a community</option></select>
+        <label for="tone">Brand voice</label>
+        <select id="tone"><option>Clear and confident</option><option>Friendly and welcoming</option><option>Bold and energetic</option><option>Premium and minimal</option><option>Playful and creative</option></select>
+        <label>Where will this campaign appear?</label>
+        <div class="channels">
+          <label class="channel"><input type="checkbox" value="Poster" checked> Poster</label>
+          <label class="channel"><input type="checkbox" value="Instagram post" checked> Instagram post</label>
+          <label class="channel"><input type="checkbox" value="Instagram story" checked> Story</label>
+          <label class="channel"><input type="checkbox" value="Short video" checked> Short video</label>
+          <label class="channel"><input type="checkbox" value="Website banner"> Website banner</label>
+          <label class="channel"><input type="checkbox" value="Email announcement"> Email</label>
+        </div>
+        <button class="primary" id="generate">✦ Create campaign pack</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+      <section class="panel" aria-labelledby="resultTitle">
+        <div class="result-head"><div><h2 id="resultTitle">Your campaign workspace</h2><p>Generated content stays editable. Review every detail before publishing.</p></div></div>
+        <textarea id="output" placeholder="Your campaign plan will appear here. You can edit the copy, refine the direction and export the complete pack." aria-label="Editable campaign output"></textarea>
+        <div class="result-actions">
+          <button class="secondary" id="copy">Copy campaign</button>
+          <button class="secondary" id="download">Export .txt</button>
+          <button class="secondary" id="clear">Clear draft</button>
+        </div>
+        <p class="hint">Pinaki creates campaign copy and creative direction, not finished image or video files. Check dates, claims, links and brand details before using the material.</p>
+      </section>
+    </div>
+  </main>
+<script>
+const $=id=>document.getElementById(id);
+const output=$("output"),status=$("status"),generate=$("generate");
+$("generate").addEventListener("click",async()=>{
+  const brief=$("brief").value.trim();
+  if(!brief){status.textContent="Add a short campaign brief to get started."; $("brief").focus();return;}
+  const channels=[...document.querySelectorAll('.channel input:checked')].map(x=>x.value);
+  if(!channels.length){status.textContent="Choose at least one campaign channel.";return;}
+  const audience=$("audience").value.trim()||"A general audience";
+  const goal=$("goal").value,tone=$("tone").value;
+  const system=`You are Pinaki Ethos Campaign Studio, a careful creative strategist. Create a useful, consistent multi-channel campaign pack from the user's brief. Do not invent dates, prices, statistics, endorsements, product claims, addresses or contact details. Mark missing factual details as [ADD DETAILS]. Keep the central message and brand voice consistent across every deliverable. Be specific, polished and ready for human editing. Use clear headings and concise sections. Include: 1) Campaign concept and central message; 2) Key headline and supporting line; 3) Visual direction with palette, typography mood, composition and imagery suggestions; 4) One deliverable for each requested channel, with exact draft copy and layout/sequence guidance; 5) A short call to action; 6) A final pre-publish checklist. For short video include a concise scene-by-scene script and voiceover. Requested channels: ${channels.join(", ")}. Audience: ${audience}. Goal: ${goal}. Voice: ${tone}. Return plain text with headings, no markdown table.`;
+  generate.disabled=true;generate.textContent="Creating campaign…";status.textContent="Pinaki is building a consistent campaign pack…";
+  try{
+    const response=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:brief,system,tool:"campaign-studio"})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Campaign generation failed.");
+    const answer=data.response||data.answer||data.message||data.text||"";
+    if(!String(answer).trim())throw new Error("Pinaki returned an empty campaign.");
+    output.value=String(answer).trim();status.textContent="Campaign pack created. Edit the draft before publishing.";
+    output.focus();
+  }catch(error){status.textContent=error.message||"Unable to create the campaign right now.";}
+  finally{generate.disabled=false;generate.textContent="✦ Create campaign pack";}
+});
+$("copy").addEventListener("click",async()=>{if(!output.value.trim()){status.textContent="There is no campaign to copy yet.";return;}try{await navigator.clipboard.writeText(output.value);status.textContent="Campaign copied to clipboard.";}catch{output.select();status.textContent="Select the text and copy it using your browser shortcut."; }});
+$("download").addEventListener("click",()=>{if(!output.value.trim()){status.textContent="There is no campaign to export yet.";return;}const blob=new Blob([output.value],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="pinaki-ethos-campaign.txt";a.click();URL.revokeObjectURL(url);status.textContent="Campaign text exported."});
+$("clear").addEventListener("click",()=>{output.value="";status.textContent="Campaign draft cleared."});
+</script>
+</body>
+</html>
