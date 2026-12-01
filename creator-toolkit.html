@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090817">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Creator Toolkit | Pinaki Ethos</title>
+<meta name="description" content="A practical creative toolkit for brand systems, content planning, captions, headlines and campaign preparation.">
+<style>
+:root{color-scheme:dark;--bg:#090817;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--muted:#aaa7c2;--purple:#9b75ff;--cyan:#35d7e8}
+*{box-sizing:border-box}body{margin:0;color:#f6f3ff;background:radial-gradient(circle at 12% 0%,rgba(124,58,237,.2),transparent 30%),radial-gradient(circle at 92% 10%,rgba(6,182,212,.13),transparent 28%),linear-gradient(140deg,#080713,#111027 55%,#080d18);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:17px 5%;background:rgba(8,7,19,.83);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:-.4px}.logo b{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:9px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.back{color:#c7b8ff;font-size:14px;font-weight:700}.wrap{max-width:1180px;margin:auto;padding:55px 22px 90px}
+.eyebrow{color:#a99aff;font-size:12px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}.hero{text-align:center;max-width:760px;margin:0 auto 36px}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1;letter-spacing:-3px;margin:15px 0}.grad{background:linear-gradient(90deg,#b59bff,#45d9e8);background-clip:text;color:transparent}.hero p{color:var(--muted);line-height:1.7}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:28px 0 30px}.tab{border:1px solid var(--line);background:var(--panel);color:#d8d3ec;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:750}.tab.active{background:linear-gradient(110deg,#6f42d8,#087f9b);border-color:transparent;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{display:none;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:24px;box-shadow:0 16px 50px rgba(0,0,0,.12)}.panel.active{display:block}.panel h2{margin:0 0 7px;font-size:22px;letter-spacing:-.6px}.desc{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.6}
+label{display:block;color:#dcd7ed;font-size:12px;font-weight:750;margin:13px 0 7px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:rgba(3,3,13,.45);color:#fff;outline:none}textarea{min-height:105px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:#9871ff}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.btn{border:0;border-radius:11px;padding:11px 15px;color:white;font-size:13px;font-weight:800;background:linear-gradient(120deg,#7845df,#087f9b);margin-top:14px}.btn.secondary{background:rgba(255,255,255,.08);border:1px solid var(--line)}.btn.small{padding:8px 11px;margin:0}
+.note{font-size:12px;color:var(--muted);margin-top:12px}.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.swatch{height:90px;border-radius:12px;display:flex;align-items:end;padding:7px;font-size:10px;font-weight:800;color:white;text-shadow:0 1px 4px #000}
+.preview{padding:22px;border:1px solid var(--line);border-radius:14px;background:#17152b;margin-top:14px}.preview h3{font-size:28px;margin:0 0 8px}.preview p{color:#c4bfd8;line-height:1.6;margin:0}
+.result{white-space:pre-wrap;background:rgba(0,0,0,.2);border:1px solid var(--line);padding:14px;border-radius:12px;min-height:48px;color:#e9e5f7;font-size:13px;line-height:1.65;margin-top:14px}
+.metrics{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:7px}.items{display:grid;gap:9px;margin-top:15px}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 12px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;font-size:13px}.item small{color:var(--muted)}
+.checks{display:grid;gap:10px}.checks label{display:flex;align-items:center;gap:10px;margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;font-weight:600}.checks input{width:auto}
+footer{text-align:center;color:#88849f;font-size:12px;padding:25px;border-top:1px solid var(--line)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding-top:38px}.top{padding:13px 4%}.swatches{grid-template-columns:repeat(5,1fr)}.swatch{height:72px;font-size:9px}.hero h1{letter-spacing:-2px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/"><b>P</b>PINAKI ETHOS</a><a class="back" href="/">← Back to workspace</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Creative operations suite</div><h1>Make the small details<br><span class="grad">work together.</span></h1><p>A practical collection of focused tools for shaping a brand, preparing content and keeping creative work organised. Your drafts stay in this browser.</p></section>
+<nav class="tabs" aria-label="Toolkit sections">
+<button class="tab active" data-tab="brand">Brand Kit</button><button class="tab" data-tab="palette">Palette Lab</button><button class="tab" data-tab="type">Type Preview</button><button class="tab" data-tab="caption">Caption Lab</button><button class="tab" data-tab="headline">Headline Lab</button><button class="tab" data-tab="calendar">Content Planner</button><button class="tab" data-tab="cta">CTA Lab</button><button class="tab" data-tab="checklist">Launch Checklist</button>
+</nav>
+<div class="grid">
+<section class="panel active" id="brand"><h2>Brand Kit Builder</h2><p class="desc">Keep the basic identity of a project together in one editable place.</p>
+<label for="brandName">Brand or project name</label><input id="brandName" placeholder="e.g. Northstar Studio">
+<div class="row"><div><label for="brandPrimary">Primary colour</label><input id="brandPrimary" type="color" value="#8657e8"></div><div><label for="brandAccent">Accent colour</label><input id="brandAccent" type="color" value="#21bfd2"></div></div>
+<label for="brandFonts">Typography direction</label><input id="brandFonts" placeholder="e.g. Inter + Georgia">
+<label for="brandVoice">Brand voice</label><textarea id="brandVoice" placeholder="Describe the tone, audience and personality..."></textarea>
+<button class="btn" id="saveBrand">Save brand kit</button><button class="btn secondary" id="exportBrand">Export brand kit</button><p class="note" id="brandStatus">Saved locally in this browser only. It is not synced to an account.</p>
+</section>
+<section class="panel" id="palette"><h2>Palette Lab</h2><p class="desc">Generate a coordinated five-colour starting point, then copy individual HEX values.</p>
+<div class="row"><select id="harmony"><option value="complement">Complementary</option><option value="analogous">Analogous</option><option value="triad">Triadic</option><option value="soft">Soft neutral</option></select><button class="btn" id="newPalette">Generate palette</button></div>
+<div class="swatches" id="swatches"></div><div class="result" id="paletteCodes">Choose Generate palette to begin.</div>
+</section>
+<section class="panel" id="type"><h2>Typography Preview</h2><p class="desc">Test a headline, supporting text and font direction before using it in a design.</p>
+<label for="typeTitle">Headline</label><input id="typeTitle" value="Ideas deserve a clear voice.">
+<label for="typeBody">Supporting copy</label><textarea id="typeBody">A thoughtful brand system makes every message feel connected, consistent and recognisable.</textarea>
+<label for="fontChoice">Font family</label><select id="fontChoice"><option value="Inter,Arial,sans-serif">Modern sans</option><option value="Georgia,serif">Editorial serif</option><option value="'Trebuchet MS',sans-serif">Friendly geometric</option><option value="monospace">Technical mono</option></select>
+<div class="preview" id="typePreview"><h3>Ideas deserve a clear voice.</h3><p>A thoughtful brand system makes every message feel connected, consistent and recognisable.</p></div>
+</section>
+<section class="panel" id="caption"><h2>Caption Lab</h2><p class="desc">Draft and measure social captions. This tool counts text; it does not publish anything.</p>
+<label for="captionText">Caption draft</label><textarea id="captionText" placeholder="Write your caption here..."></textarea><div class="metrics"><span id="captionWords">0 words</span><span id="captionChars">0 characters</span></div>
+<label for="captionTags">Hashtag ideas (optional)</label><input id="captionTags" placeholder="#design #creativeprocess #brandstory">
+<button class="btn" id="appendTags">Append hashtags</button><button class="btn secondary" id="copyCaption">Copy caption</button><div class="note" id="captionStatus"></div>
+</section>
+<section class="panel" id="headline"><h2>Headline Lab</h2><p class="desc">Create editable headline directions from your topic using simple writing frameworks.</p>
+<label for="headlineTopic">Topic or product</label><input id="headlineTopic" placeholder="e.g. a beginner-friendly design workspace">
+<label for="headlineBenefit">Main benefit</label><input id="headlineBenefit" placeholder="e.g. turn ideas into polished creative work">
+<button class="btn" id="makeHeadlines">Create headline directions</button><div class="result" id="headlineResults">Your headline ideas will appear here.</div><button class="btn secondary" id="copyHeadlines">Copy ideas</button>
+</section>
+<section class="panel" id="calendar"><h2>Content Planner</h2><p class="desc">Add ideas to a lightweight local planning list. Dates are reminders, not scheduled publishing.</p>
+<label for="planTitle">Content idea</label><input id="planTitle" placeholder="e.g. Behind the scenes: new feature">
+<div class="row"><div><label for="planDate">Planned date</label><input id="planDate" type="date"></div><div><label for="planChannel">Channel</label><select id="planChannel"><option>Instagram</option><option>YouTube</option><option>LinkedIn</option><option>Website</option><option>Other</option></select></div></div>
+<button class="btn" id="addPlan">Add to planner</button><div class="items" id="planItems"></div><button class="btn secondary" id="exportPlan">Export planner CSV</button>
+</section>
+<section class="panel" id="cta"><h2>Call-to-Action Lab</h2><p class="desc">Explore CTA wording by goal and adjust it to fit your brand voice.</p>
+<label for="ctaGoal">What should the audience do?</label><select id="ctaGoal"><option value="discover">Discover something</option><option value="learn">Learn more</option><option value="create">Start creating</option><option value="join">Join a community</option><option value="contact">Get in touch</option><option value="download">Get a resource</option></select>
+<label for="ctaTone">Tone</label><select id="ctaTone"><option value="direct">Clear and direct</option><option value="warm">Warm and welcoming</option><option value="bold">Confident and bold</option></select>
+<button class="btn" id="makeCtas">Generate CTA options</button><div class="result" id="ctaResults">Choose a goal to explore options.</div><button class="btn secondary" id="copyCtas">Copy options</button>
+</section>
+<section class="panel" id="checklist"><h2>Launch Checklist</h2><p class="desc">A simple quality check before a campaign or creative project goes live.</p>
+<div class="checks" id="launchChecks">
+<label><input type="checkbox"> The audience and objective are clear</label><label><input type="checkbox"> Brand colours and typography are consistent</label><label><input type="checkbox"> Names, dates, prices and claims are verified</label><label><input type="checkbox"> Spelling, links and contact details are checked</label><label><input type="checkbox"> Images and assets are approved for use</label><label><input type="checkbox"> Mobile layout and readability are reviewed</label><label><input type="checkbox"> A clear next step is included</label><label><input type="checkbox"> Final approval has been received</label>
+</div><div class="metrics"><span id="checkProgress">0 of 8 complete</span><span>Review before publishing</span></div>
+</section>
+</div>
+</main><footer>Pinaki Ethos · Creator Toolkit · Created by Tanmay Satpute</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));}));
+const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const brandFields=['brandName','brandPrimary','brandAccent','brandFonts','brandVoice'];
+function loadBrand(){const b=safeLoad('pinakiCreatorToolkitBrand',{});brandFields.forEach(k=>{if(b[k]!==undefined)$(k).value=b[k]})}
+$('saveBrand').onclick=()=>{const b={};brandFields.forEach(k=>b[k]=$(k).value);save('pinakiCreatorToolkitBrand',b);$('brandStatus').textContent='Brand kit saved on this browser.'};
+$('exportBrand').onclick=()=>{const b={};brandFields.forEach(k=>b[k]=$(k).value);download('pinaki-brand-kit.json',JSON.stringify(b,null,2),'application/json')};
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function hex(h){return h.toLowerCase()}
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
+function generatePalette(){const base=Math.floor(Math.random()*360),mode=$('harmony').value;let hues=mode==='complement'?[base,base+180,base+25,base+205,base+330]:mode==='analogous'?[base-35,base-17,base,base+17,base+35]:mode==='triad'?[base,base+120,base+240,base+18,base+258]:[base,base,base+18,base+190,base+205];const colors=hues.map((v,i)=>hsl((v+360)%360,mode==='soft'?22+(i%2)*8:48+(i%2)*12,mode==='soft'?35+i*8:32+i*8));$('swatches').innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-color="'+c+'" title="Copy '+c+'">'+c+'</button>').join('');$('paletteCodes').textContent=colors.join('   ·   ');document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.color))}
+$('newPalette').onclick=generatePalette;generatePalette();
+function updateType(){const p=$('typePreview');p.style.fontFamily=$('fontChoice').value;p.querySelector('h3').textContent=$('typeTitle').value;p.querySelector('p').textContent=$('typeBody').value}
+['typeTitle','typeBody','fontChoice'].forEach(k=>$(k).addEventListener('input',updateType));
+function updateCaption(){const t=$('captionText').value.trim();$('captionWords').textContent=(t?t.split(/\s+/).length:0)+' words';$('captionChars').textContent=$('captionText').value.length+' characters'}
+$('captionText').addEventListener('input',updateCaption);$('appendTags').onclick=()=>{const tags=$('captionTags').value.trim();if(tags)$('captionText').value=($('captionText').value.trim()+'\n\n'+tags).trim();updateCaption()};
+$('copyCaption').onclick=async()=>{try{await navigator.clipboard.writeText($('captionText').value);$('captionStatus').textContent='Caption copied.'}catch{$('captionStatus').textContent='Clipboard access unavailable in this browser.'}};
+$('makeHeadlines').onclick=()=>{const t=$('headlineTopic').value.trim(),b=$('headlineBenefit').value.trim();if(!t){$('headlineResults').textContent='Enter a topic first.';return}const list=[t+': '+(b||'A clearer way to move forward'), 'A simpler way to '+(b||t), 'What if '+t+' felt easier?', 'From first idea to '+(b||'finished work')+'.', 'Discover a fresh perspective on '+t+'.'];$('headlineResults').textContent=list.map((x,i)=>(i+1)+'. '+x).join('\n\n')};
+$('copyHeadlines').onclick=()=>navigator.clipboard?.writeText($('headlineResults').textContent);
+let plans=safeLoad('pinakiCreatorToolkitPlans',[]);
+function renderPlans(){$('planItems').innerHTML=plans.length?plans.map((p,i)=>'<div class="item"><span><b>'+escapeHtml(p.title)+'</b><br><small>'+escapeHtml(p.date||'No date')+' · '+escapeHtml(p.channel)+'</small></span><button class="btn small secondary" data-remove="'+i+'">Remove</button></div>').join(''):'<p class="note">No ideas added yet.</p>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{plans.splice(Number(b.dataset.remove),1);save('pinakiCreatorToolkitPlans',plans);renderPlans()})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addPlan').onclick=()=>{const title=$('planTitle').value.trim();if(!title)return;$('planTitle').value='';plans.push({title,date:$('planDate').value,channel:$('planChannel').value});save('pinakiCreatorToolkitPlans',plans);renderPlans()};renderPlans();
+$('exportPlan').onclick=()=>{const csv=['Idea,Date,Channel',...plans.map(p=>[p.title,p.date,p.channel].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');download('pinaki-content-planner.csv',csv,'text/csv')};
+const ctaTemplates={discover:['Explore what is possible','See the ideas behind it','Find your next starting point'],learn:['Learn how it works','Explore the details','Get the full picture'],create:['Start creating today','Bring your next idea to life','Make something meaningful'],join:['Be part of the conversation','Join the creative community','Build alongside others'],contact:['Talk with our team','Start a conversation','Get in touch'],download:['Get your copy','Save the resource','Access the guide']};
+$('makeCtas').onclick=()=>{const list=ctaTemplates[$('ctaGoal').value],tone=$('ctaTone').value;const prefix=tone==='warm'?'✦ ':tone==='bold'?'→ ':'';$('ctaResults').textContent=list.map((x,i)=>(i+1)+'. '+prefix+x).join('\n\n')};
+$('copyCtas').onclick=()=>navigator.clipboard?.writeText($('ctaResults').textContent);
+function updateChecks(){const all=[...document.querySelectorAll('#launchChecks input')],done=all.filter(x=>x.checked).length;$('checkProgress').textContent=done+' of '+all.length+' complete';save('pinakiCreatorToolkitChecks',all.map(x=>x.checked))}
+const savedChecks=safeLoad('pinakiCreatorToolkitChecks',[]);document.querySelectorAll('#launchChecks input').forEach((x,i)=>{x.checked=!!savedChecks[i];x.addEventListener('change',updateChecks)});updateChecks();loadBrand();
+</script>
+</body></html>
