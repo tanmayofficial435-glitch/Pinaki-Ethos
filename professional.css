@@ -247,3 +247,43 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--pe-gold)!important;
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* PINAKI ETHOS — LIGHT LUXURY PALETTE (Dec 2026)
+   Warm ivory + beige + light pista + muted sage. */
+:root{color-scheme:light;--pe-bg:#f6f4ec;--pe-bg-soft:#eeefe5;--pe-panel:#fffef9;--pe-panel-raised:#f8f8ef;--pe-ink:#29352d;--pe-muted:#68736a;--pe-subtle:#879187;--pe-line:rgba(91,112,91,.16);--pe-line-strong:rgba(91,112,91,.27);--pe-gold:#b49a68;--pe-gold-light:#d0bd91;--pe-gold-deep:#88764f;--pe-paper:#f6f4ec;--pe-paper-panel:#fffef9;--pe-paper-ink:#29352d;--pe-paper-muted:#68736a;--pe-radius:18px;--pe-shadow:0 16px 42px rgba(64,79,59,.07)}
+html,body{color-scheme:light!important;background:#f6f4ec!important;color:#29352d!important}
+body,body.light-theme,body.light{background:radial-gradient(ellipse at 12% 5%,rgba(214,226,197,.55),transparent 36%),radial-gradient(ellipse at 92% 16%,rgba(239,225,196,.42),transparent 34%),linear-gradient(180deg,#f8f6ef 0%,#f1f2e9 52%,#f7f5ed 100%)!important;color:#29352d!important}
+.creator-ribbon{background:#e8ecdf!important;color:#596b57!important;border-bottom:1px solid rgba(105,127,96,.18)!important}
+.creator-ribbon strong{color:#435642!important}.creator-ribbon-star{color:#9b8a5f!important}
+nav,body.light-theme nav,body.light nav{background:rgba(250,249,243,.88)!important;border-bottom:1px solid rgba(94,119,91,.17)!important;box-shadow:0 6px 24px rgba(65,82,60,.045)!important}
+.logo,.brand,body.light-theme .logo,body.light .logo{color:#344638!important}
+.logo-orb,.assistant-orb,.ai-orb{color:#71856b!important;border-color:#c4d0b9!important;background:#edf1e7!important;box-shadow:none!important}
+.nav-links a{color:#657265!important}.nav-links a:hover{color:#526b50!important}
+.login-btn,.theme-btn,.nav-btn,.secondary-btn,.clear-btn,.format-btn,body.light-theme .theme-btn,body.light-theme .nav-btn,body.light-theme .secondary-btn,body.light .theme-btn,body.light .nav-btn,body.light .secondary-btn{color:#536552!important;border:1px solid rgba(102,127,97,.28)!important;background:rgba(255,254,249,.78)!important;border-radius:9px!important}
+.hero,body.light-theme .hero,body.light .hero{background:radial-gradient(ellipse at 50% 28%,rgba(218,229,204,.72),transparent 48%),linear-gradient(180deg,#f7f6ef 0%,#edf1e7 100%)!important;color:#293b30!important}
+.hero::before{border-color:rgba(112,135,103,.15)!important}
+.hero h1,.hero h2,.section-heading h2,.about-section h2,.features h2,.about h2,body.light-theme .section-heading h2,body.light .section-heading h2{color:#2e4033!important}
+.hero p,.hero .description{color:#68766a!important}
+.gradient,.gradient-text,h1 span,.welcome-gradient,body.light-theme .gradient,body.light-theme .gradient-text,body.light-theme h1 span,body.light .gradient,body.light .gradient-text,body.light h1 span{background:none!important;-webkit-text-fill-color:#829779!important;color:#829779!important}
+.eyebrow,.welcome-badge,.create-badge{color:#64785f!important;background:#edf1e7!important;border:1px solid rgba(115,139,103,.24)!important;border-radius:999px!important}
+.primary-btn,.primary-button,.welcome-button,.save-btn,.send-btn,.search-box button,.nav-cta,.cta-button,button.primary,.btn-primary{background:#829779!important;border:1px solid #829779!important;color:#fffef9!important;border-radius:9px!important;box-shadow:0 7px 18px rgba(104,130,96,.14)!important}
+.primary-btn:hover,.primary-button:hover,.welcome-button:hover,.save-btn:hover,.send-btn:hover,.search-box button:hover,.nav-cta:hover,.cta-button:hover,button.primary:hover,.btn-primary:hover{background:#6f8669!important;border-color:#6f8669!important;color:white!important}
+.secondary-btn{background:#fffef9!important;color:#586b56!important}
+.tools-section,.features,.about-section,.about{background:transparent!important}
+.section-heading p,.section-description,.about-section p,.about p,body.light-theme .section-heading p,body.light .section-heading p{color:#707b70!important}
+.tool-card,.feature-card,.panel,.card,.chat-container,.chat-panel,.editor-panel,.ai-panel,.sidebar,.workspace-card,.pricing-card,.plan-card,.auth-card,.login-card,.payment-card,.modal-content,.result-card,.feature-item,.tool-item,.price-card,.content-card,.create-choice,.create-tool,body.light-theme .tool-card,body.light-theme .feature-card,body.light-theme .panel,body.light-theme .card,body.light-theme .chat-container,body.light-theme .chat-panel,body.light-theme .editor-panel,body.light-theme .ai-panel,body.light-theme .sidebar,body.light-theme .workspace-card,body.light-theme .pricing-card,body.light-theme .plan-card,body.light-theme .auth-card,body.light-theme .login-card,body.light-theme .payment-card,body.light-theme .modal-content,body.light-theme .result-card,body.light-theme .feature-item,body.light-theme .tool-item,body.light-theme .price-card,body.light-theme .content-card,body.light-theme .create-choice,body.light-theme .create-tool,body.light .tool-card,body.light .feature-card,body.light .panel,body.light .card,body.light .chat-container,body.light .chat-panel,body.light .editor-panel,body.light .ai-panel,body.light .sidebar,body.light .workspace-card,body.light .pricing-card,body.light .plan-card,body.light .auth-card,body.light .login-card,body.light .payment-card,body.light .modal-content,body.light .result-card,body.light .feature-item,body.light .tool-item,body.light .price-card,body.light .content-card,body.light .create-choice,body.light .create-tool{background:rgba(255,254,249,.94)!important;border:1px solid rgba(105,127,96,.17)!important;box-shadow:0 12px 34px rgba(64,79,59,.055)!important;color:#344438!important}
+.tool-card h3,.feature-card h3,.create-choice strong{color:#344638!important}.tool-card p,.feature-card p,.create-choice>span:last-child{color:#718071!important}
+.tool-icon,.create-choice-icon{background:#edf2e7!important;color:#71876a!important;border:1px solid rgba(119,144,108,.18)!important}
+input,textarea,select,body.light-theme input,body.light-theme textarea,body.light-theme select,body.light input,body.light textarea,body.light select{background:#fffef9!important;color:#344438!important;border:1px solid rgba(105,127,96,.25)!important;border-radius:9px!important}
+input::placeholder,textarea::placeholder{color:#9aa397!important}input:focus,textarea:focus,select:focus{outline:2px solid rgba(130,151,121,.18)!important;border-color:#91a687!important}
+footer,body.light-theme footer,body.light footer{background:#e9ede3!important;border-top:1px solid rgba(105,127,96,.17)!important;color:#68766a!important}
+.ownership-credit strong{color:#71876a!important}
+.welcome-overlay,.create-overlay{background:rgba(48,61,48,.30)!important;backdrop-filter:blur(12px)!important}
+.welcome-popup,.create-modal,body.light-theme .welcome-popup,body.light-theme .create-modal,body.light .welcome-popup,body.light .create-modal{background:#fffef9!important;color:#344438!important;border:1px solid rgba(105,127,96,.22)!important;box-shadow:0 28px 90px rgba(52,68,56,.16)!important}
+.welcome-popup h2,.create-modal h2,body.light-theme .welcome-popup h2,body.light-theme .create-modal h2,body.light .welcome-popup h2,body.light .create-modal h2{color:#344638!important}
+.welcome-popup p,.create-modal p{color:#718071!important}.welcome-feature{background:#eff2e9!important;color:#60745d!important;border-color:#dce5d5!important}
+.welcome-close,.create-close{background:#f1f3eb!important;color:#64785f!important;border-color:#dce5d5!important}.create-back{color:#71876a!important}
+.badge,.tag,.status-badge{background:#edf1e7!important;color:#657b61!important;border-color:#dce5d5!important}
+a:focus-visible,button:focus-visible{outline:2px solid #91a687!important;outline-offset:3px}
+::selection{background:#dbe5d1!important;color:#344438!important}
+@media(max-width:800px){.hero{background:linear-gradient(180deg,#f7f6ef,#edf1e7)!important}}
