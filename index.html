@@ -1824,16 +1824,16 @@ overflow-y: auto;
         <div>Pinaki Ethos · Create. Edit. Imagine.</div>
         <div class="ownership-credit">Founder: <strong>Tanmay Satpute</strong> · Co-founder: <strong>Prajwal Ghosh</strong></div>
         <div class="pe-contact-actions">
-          <button class="pe-contact-trigger" type="button" onclick="openPinakiContact('contact')">Contact Us</button>
-          <button class="pe-contact-trigger" type="button" onclick="openPinakiContact('support')">Support</button>
+          <button class="pe-contact-trigger" type="button" id="peContactOpen">Contact Us</button>
+          <button class="pe-contact-trigger" type="button" id="peSupportOpen">Support</button>
         </div>
         <div style="margin-top:12px">Email: <a href="mailto:tanmay.official435@gmail.com">tanmay.official435@gmail.com</a></div>
 
     </footer>
 
-    <div class="pe-contact-overlay" id="peContactOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="peContactTitle" onclick="if(event.target===this)closePinakiContact()">
+    <div class="pe-contact-overlay" id="peContactOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="peContactTitle">
       <div class="pe-contact-dialog">
-        <button class="pe-contact-close" type="button" aria-label="Close contact window" onclick="closePinakiContact()">×</button>
+        <button class="pe-contact-close" type="button" aria-label="Close contact window" id="peContactClose">×</button>
         <div class="pe-founders-kicker" id="peContactEyebrow">PINAKI ETHOS</div>
         <h2 id="peContactTitle">Contact Us</h2>
         <p id="peContactDescription">For general enquiries, collaborations and questions about Pinaki Ethos, email our team.</p>
@@ -2632,31 +2632,34 @@ overflow-y: auto;
     </script>
 
 <script>
-function openPinakiContact(type) {
-  const overlay=document.getElementById("peContactOverlay");
-  const title=document.getElementById("peContactTitle");
-  const desc=document.getElementById("peContactDescription");
-  const mail=document.getElementById("peContactMailLink");
-  if(!overlay) return;
+(function(){
+ const overlay=document.getElementById("peContactOverlay");
+ if(!overlay)return;
+ const title=document.getElementById("peContactTitle");
+ const desc=document.getElementById("peContactDescription");
+ const mail=document.getElementById("peContactMailLink");
+ function open(type){
   if(type==="support"){
-    title.textContent="Pinaki Ethos Support";
-    desc.textContent="Need help with an account, a feature or using Pinaki Ethos? Send the details to our support email and we'll review your message.";
-    mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Support";
-    mail.textContent="Email Support";
-  } else {
-    title.textContent="Contact Pinaki Ethos";
-    desc.textContent="For general enquiries, feedback, partnerships or other questions, contact the Pinaki Ethos team.";
-    mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Enquiry";
-    mail.textContent="Send an email";
+   title.textContent="Pinaki Ethos Support";
+   desc.textContent="Need help with an account, a feature or using Pinaki Ethos? Email our support address and include the details of your issue.";
+   mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Support";
+   mail.textContent="Email Support";
+  }else{
+   title.textContent="Contact Pinaki Ethos";
+   desc.textContent="For general enquiries, feedback, collaborations or other questions, contact the Pinaki Ethos team.";
+   mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Enquiry";
+   mail.textContent="Send an email";
   }
-  overlay.classList.add("open");
-  overlay.setAttribute("aria-hidden","false");
-}
-function closePinakiContact(){
-  const overlay=document.getElementById("peContactOverlay");
-  if(overlay){overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");}
-}
-document.addEventListener("keydown",function(event){if(event.key==="Escape")closePinakiContact();});
+  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");
+ }
+ function close(){overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");}
+ const c=document.getElementById("peContactOpen"),s=document.getElementById("peSupportOpen"),x=document.getElementById("peContactClose");
+ if(c)c.addEventListener("click",()=>open("contact"));
+ if(s)s.addEventListener("click",()=>open("support"));
+ if(x)x.addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+})();
 </script>
 
 </body>
