@@ -1762,6 +1762,51 @@ overflow-y: auto;
 @media(max-width:760px){.pe-campaign-feature{grid-template-columns:1fr;margin-left:18px;margin-right:18px}.pe-campaign-preview{min-height:230px}}
 </style>
 
+
+<style>
+/* Official team and contact additions */
+.pe-founders-section{max-width:1080px;margin:0 auto;padding:76px 24px 90px}
+.pe-founders-panel{border:1px solid rgba(150,130,190,.22);border-radius:26px;padding:clamp(26px,5vw,52px);background:rgba(255,255,255,.055);text-align:center}
+.light-theme .pe-founders-panel{background:rgba(255,255,255,.78);border-color:rgba(60,50,90,.12)}
+.pe-founders-kicker{font-size:12px;font-weight:850;letter-spacing:2px;color:#a78bfa;text-transform:uppercase}
+.pe-founders-panel h2{font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px;margin:13px 0}
+.pe-founders-intro{max-width:720px;margin:0 auto;color:inherit;opacity:.72;line-height:1.75}
+.pe-founder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:30px auto 24px;max-width:720px}
+.pe-founder-card{padding:22px;border:1px solid rgba(150,130,190,.2);border-radius:18px;background:rgba(255,255,255,.06)}
+.light-theme .pe-founder-card{background:#fff}
+.pe-founder-card strong{display:block;font-size:19px;margin-bottom:7px}
+.pe-founder-role{font-size:13px;opacity:.68}
+.pe-founders-links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pe-founders-links a,.pe-contact-trigger{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:12px;border:1px solid rgba(150,130,190,.25);font-weight:750;font-size:13px;cursor:pointer;background:transparent;color:inherit}
+.pe-contact-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.pe-contact-overlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,15,.68);backdrop-filter:blur(12px)}
+.pe-contact-overlay.open{display:flex}
+.pe-contact-dialog{position:relative;width:min(480px,100%);padding:34px;border-radius:24px;background:#fff;color:#242137;box-shadow:0 28px 90px rgba(0,0,0,.35)}
+.pe-contact-dialog h2{font-size:30px;letter-spacing:-1px;margin:8px 0}
+.pe-contact-dialog p{color:#686579;line-height:1.65;margin:10px 0 20px}
+.pe-contact-close{position:absolute;right:14px;top:12px;border:0;border-radius:50%;width:36px;height:36px;background:#f0eef5;color:#333;font-size:23px;cursor:pointer}
+.pe-contact-email{display:block;padding:15px;border-radius:13px;background:#f4f1fb;color:#5b35b2;font-weight:800;overflow-wrap:anywhere;text-align:center}
+.pe-contact-mail{display:block;text-align:center;margin-top:15px;padding:13px 18px;border-radius:12px;background:linear-gradient(135deg,#7540d8,#159eb4);color:white;font-weight:800}
+@media(max-width:600px){.pe-founder-grid{grid-template-columns:1fr}.pe-contact-dialog{padding:30px 22px}}
+</style>
+
+<section class="pe-founders-section" id="founding-team">
+  <div class="pe-founders-panel">
+    <div class="pe-founders-kicker">The people behind the platform</div>
+    <h2>Built by the Pinaki Ethos founding team.</h2>
+    <p class="pe-founders-intro">Pinaki Ethos is an AI-assisted creative platform developed under the Pinaki initiative. This page publicly identifies the project's founding team and provides a link to its public development repository.</p>
+    <div class="pe-founder-grid">
+      <div class="pe-founder-card"><strong>Tanmay Satpute</strong><span class="pe-founder-role">Founder</span></div>
+      <div class="pe-founder-card"><strong>Prajwal Ghosh</strong><span class="pe-founder-role">Co-founder</span></div>
+    </div>
+    <p class="pe-founders-intro">For project history and development records, visit the public GitHub repository.</p>
+    <div class="pe-founders-links">
+      <a href="https://github.com/tanmayofficial435-glitch/Pinaki-Ethos" target="_blank" rel="noopener noreferrer">View GitHub repository ↗</a>
+      <a href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20enquiry">Contact the team ↗</a>
+    </div>
+  </div>
+</section>
+
 <section class="pe-final-cta">
         <div class="pe-section-kicker">YOUR NEXT IDEA STARTS HERE</div>
         <h2>Make room for what you're imagining.</h2>
@@ -1777,9 +1822,25 @@ overflow-y: auto;
     <footer>
 
         <div>Pinaki Ethos · Create. Edit. Imagine.</div>
-        <div class="ownership-credit">Created and founded by <strong>Mr. Tanmay Satpute</strong>.</div>
+        <div class="ownership-credit">Founder: <strong>Tanmay Satpute</strong> · Co-founder: <strong>Prajwal Ghosh</strong></div>
+        <div class="pe-contact-actions">
+          <button class="pe-contact-trigger" type="button" onclick="openPinakiContact('contact')">Contact Us</button>
+          <button class="pe-contact-trigger" type="button" onclick="openPinakiContact('support')">Support</button>
+        </div>
+        <div style="margin-top:12px">Email: <a href="mailto:tanmay.official435@gmail.com">tanmay.official435@gmail.com</a></div>
 
     </footer>
+
+    <div class="pe-contact-overlay" id="peContactOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="peContactTitle" onclick="if(event.target===this)closePinakiContact()">
+      <div class="pe-contact-dialog">
+        <button class="pe-contact-close" type="button" aria-label="Close contact window" onclick="closePinakiContact()">×</button>
+        <div class="pe-founders-kicker" id="peContactEyebrow">PINAKI ETHOS</div>
+        <h2 id="peContactTitle">Contact Us</h2>
+        <p id="peContactDescription">For general enquiries, collaborations and questions about Pinaki Ethos, email our team.</p>
+        <a class="pe-contact-email" href="mailto:tanmay.official435@gmail.com">tanmay.official435@gmail.com</a>
+        <a class="pe-contact-mail" id="peContactMailLink" href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20enquiry">Send an email</a>
+      </div>
+    </div>
 
 
     <!-- =====================================================
@@ -2569,6 +2630,34 @@ overflow-y: auto;
         });
     })();
     </script>
+
+<script>
+function openPinakiContact(type) {
+  const overlay=document.getElementById("peContactOverlay");
+  const title=document.getElementById("peContactTitle");
+  const desc=document.getElementById("peContactDescription");
+  const mail=document.getElementById("peContactMailLink");
+  if(!overlay) return;
+  if(type==="support"){
+    title.textContent="Pinaki Ethos Support";
+    desc.textContent="Need help with an account, a feature or using Pinaki Ethos? Send the details to our support email and we'll review your message.";
+    mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Support";
+    mail.textContent="Email Support";
+  } else {
+    title.textContent="Contact Pinaki Ethos";
+    desc.textContent="For general enquiries, feedback, partnerships or other questions, contact the Pinaki Ethos team.";
+    mail.href="mailto:tanmay.official435@gmail.com?subject=Pinaki%20Ethos%20Enquiry";
+    mail.textContent="Send an email";
+  }
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden","false");
+}
+function closePinakiContact(){
+  const overlay=document.getElementById("peContactOverlay");
+  if(overlay){overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");}
+}
+document.addEventListener("keydown",function(event){if(event.key==="Escape")closePinakiContact();});
+</script>
 
 </body>
 </html>
