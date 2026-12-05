@@ -151,7 +151,35 @@ document.getElementById('projectSort').addEventListener('change',renderAll);docu
 document.addEventListener('click',e=>{const m=document.getElementById('projectMenu');if(m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('.more-btn'))m.classList.remove('open')});
 document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 function applyPreset(){const v=document.getElementById('presetSize').value;if(!v)return;const [w,h]=v.split(',');document.getElementById('customWidth').value=w;document.getElementById('customHeight').value=h}
-function boot(){const name=localStorage.getItem('prismUserName')||'Your workspace';document.getElementById('profileName').textContent=name.split(' ')[0];document.getElementById('profileInitial').textContent=name.trim().charAt(0).toUpperCase()||'P';renderAll();renderTrash();renderUploads();updateFolderSelect()}
+function recoverSavedEditorProjects(){
+ let changed=false;
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key||!key.startsWith('pinakiEditorProject_'))continue;
+   const id=key.slice('pinakiEditorProject_'.length);
+   if(!id||id==='standalone')continue;
+   let draft;
+   try{draft=JSON.parse(localStorage.getItem(key)||'null')}catch(_){continue}
+   if(!draft||!Array.isArray(draft.slides)||!draft.slides.length)continue;
+   const stamp=draft.updatedAt||new Date().toISOString();
+   let project=state.projects.find(p=>p.id===id);
+   if(!project){
+    project={id,name:draft.name||'Recovered design',type:draft.type||'design',folderId:'',createdAt:stamp,updatedAt:stamp,starred:false,createdBy:actorName(),lastEditedBy:actorName(),recovered:true};
+    state.projects.unshift(project);
+    logActivity('recovered',project,'Recovered a saved editor draft');
+    changed=true;
+   }else{
+    const nextName=draft.name||project.name;
+    if(nextName!==project.name){project.name=nextName;changed=true}
+    if(draft.type&&draft.type!==project.type){project.type=draft.type;changed=true}
+    if(stamp&&new Date(stamp)>new Date(project.updatedAt||0)){project.updatedAt=stamp;project.lastEditedBy=actorName();changed=true}
+   }
+  }
+ }catch(e){console.warn('Workspace draft recovery skipped',e)}
+ if(changed)saveState();
+}
+function boot(){recoverSavedEditorProjects();const name=localStorage.getItem('prismUserName')||'Your workspace';document.getElementById('profileName').textContent=name.split(' ')[0];document.getElementById('profileInitial').textContent=name.trim().charAt(0).toUpperCase()||'P';renderAll();renderTrash();renderUploads();updateFolderSelect()}
 boot();
 </script>
 </body>
