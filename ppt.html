@@ -468,10 +468,10 @@
 <body>
 
     <nav>
-        <a href="index.html" class="logo">Pinaki Ethos <span>AI</span></a>
+        <a href="workspace.html" class="logo">Pinaki Ethos <span>AI</span></a>
 
         <div class="nav-links">
-            <a href="index.html">Home</a>
+            <a href="workspace.html">Workspace</a>
             <a href="features.html">Features</a>
             <a href="login.html" class="login-link">Sign In</a>
             <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️ Light</button>
@@ -568,11 +568,33 @@
 
         </section>
 
-        <a href="features.html" class="back">← Back to Features</a>
+        <a href="workspace.html" class="back">← Back to Workspace</a>
 
     </main>
 
     <script>
+        const workspaceProjectId = localStorage.getItem("pinakiWorkspaceActiveProject") || ("ppt_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7));
+        localStorage.setItem("pinakiWorkspaceActiveProject", workspaceProjectId);
+        function recordPptWorkspace(action) {
+            try {
+                const storeKey = "pinakiWorkspaceV2";
+                const ws = JSON.parse(localStorage.getItem(storeKey) || "{}");
+                ws.projects = Array.isArray(ws.projects) ? ws.projects : [];
+                ws.activity = Array.isArray(ws.activity) ? ws.activity : [];
+                const now = new Date().toISOString();
+                const actor = localStorage.getItem("prismUserName") || "Guest session";
+                let p = ws.projects.find(x => x.id === workspaceProjectId);
+                if (!p) {
+                    p = { id: workspaceProjectId, name: "Untitled presentation", type: "presentation", createdAt: now, updatedAt: now, createdBy: actor, starred: false, openCount: 0 };
+                    ws.projects.unshift(p);
+                }
+                p.lastOpenedBy = actor; p.openedAt = now; p.openCount = (p.openCount || 0) + (action === "opened" ? 1 : 0);
+                ws.activity.unshift({ id: Date.now().toString(36), action, projectId: p.id, projectName: p.name, actor, at: now });
+                ws.activity = ws.activity.slice(0, 250);
+                localStorage.setItem(storeKey, JSON.stringify(ws));
+            } catch (e) { console.warn("Could not record presentation activity", e); }
+        }
+        recordPptWorkspace("opened");
         function applyTheme() {
             const savedTheme = localStorage.getItem("prismTheme");
 

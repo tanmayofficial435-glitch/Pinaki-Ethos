@@ -85,9 +85,9 @@ body.manual-create-mode #aiChat { display: none !important; }.ai-chat{position:f
 <body><div class="topbar"><div class="brand"><span>PINAKI</span> ETHOS</div><div class="filebox"><input id="fileName" aria-label="Project name" placeholder="Untitled design"><button class="topbtn" onclick="saveName()">Rename</button></div><div class="actions"><button id="themeToggle" class="theme-btn" onclick="toggleTheme()">☀️ Light</button><button id="accountButton" class="account-btn" onclick="toggleAccountMenu()">Sign In / Log In</button></div></div>
 <button
     class="back"
-    onclick="window.location.href='index.html'"
-    aria-label="Back to Pinaki Ethos"
-    title="Back to Pinaki Ethos"
+    onclick="saveEditorProject();localStorage.removeItem('pinakiWorkspaceActiveProject');window.location.href='workspace.html'"
+    aria-label="Back to Workspace"
+    title="Back to Workspace"
 >
     ←
 </button><div class="account-menu" id="accountMenu">
@@ -117,8 +117,8 @@ function signOut(){localStorage.removeItem('prismLoggedIn');localStorage.removeI
 document.addEventListener('click',e=>{const m=document.getElementById('accountMenu'),b=document.getElementById('accountButton');if(m&&m.classList.contains('open')&&!m.contains(e.target)&&e.target!==b)m.classList.remove('open')});
 const creationMode=(localStorage.getItem('prismCreateMode')||'self').toLowerCase();
 document.body.classList.toggle('manual-create-mode',creationMode!=='ai');
-const type=(localStorage.getItem('prismCreateTool')||'design').toLowerCase();let name=localStorage.getItem('prismCreationLabel')||'Untitled design';const nameField=document.getElementById('fileName');if(nameField)nameField.value=name;
-let slides=[{color:'#fff',elements:[]}],current=0,history=[],future=[];const stage=document.getElementById('stage');const activeProjectId=localStorage.getItem('pinakiWorkspaceActiveProject')||'standalone';const editorStoreKey='pinakiEditorProject_'+activeProjectId;try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'null');if(saved&&Array.isArray(saved.slides)&&saved.slides.length)slides=saved.slides;}catch(e){console.warn('Could not restore editor project',e)}
+const type=(localStorage.getItem('prismCreateTool')||'design').toLowerCase();let name=localStorage.getItem('pinakiWorkspaceActiveProject')?(localStorage.getItem('prismCreationLabel')||'Untitled design'):'Untitled design';const nameField=document.getElementById('fileName');if(nameField)nameField.value=name;
+let slides=[{color:'#fff',elements:[]}],current=0,history=[],future=[];const stage=document.getElementById('stage');const activeProjectId=localStorage.getItem('pinakiWorkspaceActiveProject')||('project_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7));localStorage.setItem('pinakiWorkspaceActiveProject',activeProjectId);const editorStoreKey='pinakiEditorProject_'+activeProjectId;try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'null');if(saved&&Array.isArray(saved.slides)&&saved.slides.length)slides=saved.slides;}catch(e){console.warn('Could not restore editor project',e)}
 function saveName(){const field=document.getElementById('fileName');if(!field)return;name=field.value.trim()||'Untitled design';field.value=name;localStorage.setItem('prismCreationLabel',name);saveEditorProject();toast('File name saved')}
 function snapshot(){history.push(JSON.stringify(slides));if(history.length>30)history.shift();future=[]}
 function undoAction(){if(!history.length)return toast('Nothing to undo');future.push(JSON.stringify(slides));slides=JSON.parse(history.pop());render();toast('Undo')}

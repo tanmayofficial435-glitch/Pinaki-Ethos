@@ -29,7 +29,7 @@ main{max-width:1100px;margin:30px auto;padding:0 22px 50px}.heading{display:flex
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">✦ Pinaki <span>Ethos</span></a><a class="back" href="/">← Back to home</a></header>
+<header><a class="brand" href="/workspace.html">✦ Pinaki <span>Ethos</span></a><a class="back" href="/workspace.html">← Back to Workspace</a></header>
 <main>
 <section class="heading">
  <div><div class="eyebrow">WRITING WORKSPACE</div><h1>Video Script</h1><p>A clean document editor for writing, formatting and organising your script.</p></div>
@@ -49,15 +49,34 @@ main{max-width:1100px;margin:30px auto;padding:0 22px 50px}.heading{display:flex
 </section>
 </main>
 <script>
+const workspaceProjectId=localStorage.getItem('pinakiWorkspaceActiveProject')||('doc_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7));
+localStorage.setItem('pinakiWorkspaceActiveProject',workspaceProjectId);
+const docStoreKey='pinakiVideoScriptDraft_'+workspaceProjectId;
+function recordScriptWorkspace(action){
+ try{
+  const ws=JSON.parse(localStorage.getItem('pinakiWorkspaceV2')||'{}');
+  ws.projects=Array.isArray(ws.projects)?ws.projects:[];
+  ws.activity=Array.isArray(ws.activity)?ws.activity:[];
+  const now=new Date().toISOString(),actor=localStorage.getItem('prismUserName')||'Guest session';
+  let p=ws.projects.find(x=>x.id===workspaceProjectId);
+  if(!p){p={id:workspaceProjectId,name:'Untitled video script',type:'document',createdAt:now,updatedAt:now,createdBy:actor,starred:false,openCount:0};ws.projects.unshift(p);}
+  p.lastOpenedBy=actor;p.openedAt=now;p.openCount=(p.openCount||0)+(action==='opened'?1:0);
+  ws.activity.unshift({id:Date.now().toString(36),action,projectId:p.id,projectName:p.name,actor,at:now});
+  ws.activity=ws.activity.slice(0,250);localStorage.setItem('pinakiWorkspaceV2',JSON.stringify(ws));
+ }catch(e){console.warn('Could not record script activity',e)}
+}
 const doc=document.getElementById('document'),status=document.getElementById('status'),count=document.getElementById('wordCount');
 function update(){const t=doc.innerText.trim();const n=t?t.split(/\s+/).length:0;count.textContent=n+' words';}
 doc.addEventListener('input',()=>{update();status.textContent='Editing…';});
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{doc.focus();document.execCommand(b.dataset.cmd,false,null);update();}));
 document.getElementById('blockFormat').addEventListener('change',e=>{doc.focus();document.execCommand('formatBlock',false,e.target.value);});
-document.getElementById('saveDoc').addEventListener('click',()=>{try{localStorage.setItem('pinakiVideoScriptDraft',doc.innerHTML);status.textContent='Saved on this device';}catch(e){status.textContent='Could not save';}});
-try{const saved=localStorage.getItem('pinakiVideoScriptDraft');if(saved)doc.innerHTML=saved;}catch(e){}
+document.getElementById('saveDoc').addEventListener('click',()=>{try{localStorage.setItem(docStoreKey,doc.innerHTML);const ws=JSON.parse(localStorage.getItem('pinakiWorkspaceV2')||'{}');const p=(ws.projects||[]).find(x=>x.id===workspaceProjectId);if(p){p.name=(doc.querySelector('h1')?.innerText||'Untitled video script').trim();p.updatedAt=new Date().toISOString();localStorage.setItem('pinakiWorkspaceV2',JSON.stringify(ws));}status.textContent='Saved on this device';}catch(e){status.textContent='Could not save';}});
+try{const saved=localStorage.getItem(docStoreKey);if(saved)doc.innerHTML=saved;}catch(e){}
 document.getElementById('downloadTxt').addEventListener('click',()=>{const blob=new Blob([doc.innerText],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pinaki-video-script.txt';a.click();URL.revokeObjectURL(a.href);});
 document.getElementById('printDoc').addEventListener('click',()=>window.print());
+recordScriptWorkspace('opened');
+doc.addEventListener('input',()=>{try{localStorage.setItem(docStoreKey,doc.innerHTML);const ws=JSON.parse(localStorage.getItem('pinakiWorkspaceV2')||'{}');const p=(ws.projects||[]).find(x=>x.id===workspaceProjectId);if(p){p.updatedAt=new Date().toISOString();localStorage.setItem('pinakiWorkspaceV2',JSON.stringify(ws));}}catch(e){}});
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(docStoreKey,doc.innerHTML);}catch(e){}});
 update();
 </script>
 </body></html>
