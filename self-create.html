@@ -9554,8 +9554,9 @@ function contextPaste(){
 
 
 const pinakiProjectParams=new URLSearchParams(location.search);
-const pinakiProjectId=pinakiProjectParams.get("projectId")||pinakiProjectParams.get("project")||pinakiProjectParams.get("id")||localStorage.getItem("pinakiActiveProjectId")||("design-"+Date.now().toString(36));
-const pinakiProjectStoreKey="pinakiEditorProject:"+pinakiProjectId;
+const pinakiProjectId=localStorage.getItem("pinakiWorkspaceActiveProject")||pinakiProjectParams.get("projectId")||pinakiProjectParams.get("project")||pinakiProjectParams.get("id")||localStorage.getItem("pinakiActiveProjectId")||("project_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7));
+localStorage.setItem("pinakiWorkspaceActiveProject",pinakiProjectId);
+const pinakiProjectStoreKey="pinakiEditorProject_"+pinakiProjectId;
 let pinakiSaveTimer=null;
 function schedulePinakiSave(){
     clearTimeout(pinakiSaveTimer);
@@ -9564,13 +9565,15 @@ function schedulePinakiSave(){
 function saveDesign(){
     const projectName=document.getElementById("fileName")?.value?.trim()||"Untitled design";
     const now=new Date().toISOString();
-    const payload={id:pinakiProjectId,name:projectName,type:"design",slides,currentSlide,updatedAt:now};
+    const payload={id:pinakiProjectId,name:projectName,type:"design",slides,current:currentSlide,currentSlide,updatedAt:now};
     try{
         localStorage.setItem(pinakiProjectStoreKey,JSON.stringify(payload));
-        localStorage.setItem("pinakiActiveProjectId",pinakiProjectId);
+        localStorage.setItem("pinakiEditorProject:"+pinakiProjectId,JSON.stringify(payload));
+        localStorage.setItem("pinakiWorkspaceActiveProject",pinakiProjectId);
         const raw=localStorage.getItem("pinakiWorkspaceV2");
         const workspace=raw?JSON.parse(raw):{projects:[]};
         workspace.projects=Array.isArray(workspace.projects)?workspace.projects:[];
+        workspace.activity=Array.isArray(workspace.activity)?workspace.activity:[];
         let project=workspace.projects.find(item=>item.id===pinakiProjectId);
         if(!project){
             project={id:pinakiProjectId,name:projectName,type:"design",createdAt:now,createdBy:localStorage.getItem("prismUserName")||"Guest session",starred:false};
@@ -9580,23 +9583,40 @@ function saveDesign(){
         project.type="design";
         project.updatedAt=now;
         project.lastEditedBy=localStorage.getItem("prismUserName")||"Guest session";
+        const actor=localStorage.getItem("prismUserName")||"Guest session";
+        const recentlyOpened=workspace.activity.some(a=>a.projectId===pinakiProjectId&&a.action==="opened"&&a.actor===actor&&Date.now()-new Date(a.at).getTime()<15000);
+        if(!recentlyOpened){
+            project.lastOpenedBy=actor;
+            project.openCount=(project.openCount||0)+1;
+            workspace.activity.unshift({id:(Date.now()+1).toString(36),action:"opened",projectId:pinakiProjectId,projectName:projectName,actor,at:now});
+        }
+        workspace.activity=workspace.activity.slice(0,250);
         localStorage.setItem("pinakiWorkspaceV2",JSON.stringify(workspace));
         return true;
-    }catch(error){
-        console.error("Pinaki project save failed",error);
-        return false;
-    }
+    }catch(error){console.error("Pinaki project save failed",error);return false;}
 }
 function loadDesign(){
-    const stored=localStorage.getItem(pinakiProjectStoreKey);
+    const stored=localStorage.getItem(pinakiProjectStoreKey)||localStorage.getItem("pinakiEditorProject:"+pinakiProjectId);
     const legacy=localStorage.getItem("prismSelfCreateDesign");
     try{
         const value=stored?JSON.parse(stored):(legacy?JSON.parse(legacy):null);
-        if(Array.isArray(value)&&value.length){slides=value;}
-        else if(value&&Array.isArray(value.slides)&&value.slides.length){
-            slides=value.slides;
-            currentSlide=Math.min(Number(value.currentSlide)||0,slides.length-1);
-            if(value.name&&document.getElementById("fileName"))document.getElementById("fileName").value=value.name;
+        const incoming=Array.isArray(value)?value:(value&&Array.isArray(value.slides)?value.slides:null);
+        if(incoming&&incoming.length){
+            const coord=(v,total)=>typeof v==="string"&&v.trim().endsWith("%")?parseFloat(v)*total/100:(parseFloat(v)||0);
+            slides=incoming.map(oldSlide=>{
+                const w=Number(oldSlide.width)||900,h=Number(oldSlide.height)||506;
+                const elements=(oldSlide.elements||[]).map(old=>{
+                    const type=old.type||old.kind||"shape";
+                    const item={...old,type,x:old.x??coord(old.left,w),y:old.y??coord(old.top,h),width:coord(old.width??"180px",w),height:coord(old.height??"100px",h),opacity:old.opacity==null?1:(Number(old.opacity)>1?Number(old.opacity)/100:Number(old.opacity)),rotation:Number(old.rotation)||0};
+                    if(type==="text"){item.fontWeight=old.fontWeight||old.weight||"800";item.color=old.color||"#171521";item.text=old.text||"";}
+                    if(type==="image"){item.src=old.src||"";item.radius=old.radius??8;item.objectFit=old.objectFit||"contain";item.objectPosition=old.objectPosition||"50% 50%";item.presetFilter=old.presetFilter||old.filter||"";item.brightness=old.brightness??100;item.contrast=old.contrast??100;item.saturation=old.saturation??100;}
+                    if(type==="shape"||type==="circle"){item.fill=old.fill||old.background||old.color||"#7c3aed";}
+                    return item;
+                });
+                return {width:w,height:h,background:oldSlide.background||oldSlide.color||"#ffffff",elements};
+            });
+            currentSlide=Math.min(Math.max(0,Number(value?.current??value?.currentSlide)||0),slides.length-1);
+            if(value?.name&&document.getElementById("fileName"))document.getElementById("fileName").value=value.name;
         }
     }catch(error){console.error("Could not restore Pinaki project",error);}
     const legacyName=localStorage.getItem("prismCreationLabel");
