@@ -9554,7 +9554,7 @@ function contextPaste(){
 
 
 const pinakiProjectParams=new URLSearchParams(location.search);
-const pinakiProjectId=localStorage.getItem("pinakiWorkspaceActiveProject")||pinakiProjectParams.get("projectId")||pinakiProjectParams.get("project")||pinakiProjectParams.get("id")||localStorage.getItem("pinakiActiveProjectId")||("project_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7));
+const pinakiProjectId=pinakiProjectParams.get("projectId")||pinakiProjectParams.get("project")||pinakiProjectParams.get("id")||localStorage.getItem("pinakiWorkspaceActiveProject")||localStorage.getItem("pinakiActiveProjectId")||("project_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7));
 localStorage.setItem("pinakiWorkspaceActiveProject",pinakiProjectId);
 const pinakiProjectStoreKey="pinakiEditorProject_"+pinakiProjectId;
 let pinakiSaveTimer=null;
@@ -9578,6 +9578,7 @@ function saveDesign(){
         if(!project){
             project={id:pinakiProjectId,name:projectName,type:"design",createdAt:now,createdBy:localStorage.getItem("prismUserName")||"Guest session",starred:false};
             workspace.projects.unshift(project);
+            workspace.activity.unshift({id:Date.now().toString(36),action:"created",projectId:pinakiProjectId,projectName:projectName,actor:localStorage.getItem("prismUserName")||"Guest session",at:now,details:"Created in Pinaki Self Create"});
         }
         project.name=projectName;
         project.type="design";
