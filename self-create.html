@@ -6479,117 +6479,19 @@ function openAIAssistant(){
     },100);
 
 }
-async function sendAIAssistantMessage(){
-
-    const input=
-        document.getElementById(
-            "aiInput"
-        );
-
-    const messages=
-        document.getElementById(
-            "aiMessages"
-        );
-
-    if(!input || !messages){
-        return;
-    }
-
-    const question=
-        input.value.trim();
-
-    if(!question){
-        return;
-    }
-
-    const userMessage=
-        document.createElement(
-            "div"
-        );
-
-    userMessage.className=
-        "ai-message user";
-
-    userMessage.textContent=
-        question;
-
-    messages.appendChild(
-        userMessage
-    );
-
-    input.value="";
-
-    messages.scrollTop=
-        messages.scrollHeight;
-
-    const loading=
-        document.createElement(
-            "div"
-        );
-
-    loading.className=
-        "ai-message assistant";
-
-    loading.textContent=
-        "Thinking…";
-
-    messages.appendChild(
-        loading
-    );
-
-    messages.scrollTop=
-        messages.scrollHeight;
-
+async async function sendAIAssistantMessage(){
+    const input=document.getElementById("aiInput"),messages=document.getElementById("aiMessages");
+    if(!input||!messages)return;
+    const question=input.value.trim();if(!question)return;
+    const userMessage=document.createElement("div");userMessage.className="ai-message user";userMessage.textContent=question;messages.appendChild(userMessage);input.value="";
+    const loading=document.createElement("div");loading.className="ai-message assistant";loading.textContent="Reviewing your current design…";messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
     try{
-
-        const response=
-            await fetch(
-                "/api/ai",
-                {
-                    method:"POST",
-                    headers:{
-                        "Content-Type":
-                            "application/json"
-                    },
-                    body:JSON.stringify({
-                        prompt:question,
-                        tool:"chat",
-                        system:`You are Prism AI Assistant inside Prism AI's professional creator. Help the user with design ideas, layouts, colours, typography, presentations, social media designs, posters, visual hierarchy and improving existing designs. Give practical, concise and useful answers.`
-                    })
-                }
-            );
-
-        const data=
-            await response.json();
-
-        if(!response.ok){
-            throw new Error(
-                data.error ||
-                "AI request failed."
-            );
-        }
-
-        loading.textContent=
-            data.response ||
-            data.answer ||
-            data.message ||
-            "I could not generate a response.";
-
-    }catch(error){
-
-        console.error(
-            "Prism AI Assistant error:",
-            error
-        );
-
-        loading.textContent=
-            "Prism AI could not respond right now. Check that the backend is running.";
-
-    }
-
-    messages.scrollTop=
-        messages.scrollHeight;
-
+        const context={slideNumber:currentSlide+1,totalSlides:slides.length,canvas:{width:page().width,height:page().height,background:page().background},elements:page().elements.map((item,index)=>({index,type:item.type,text:item.type==="text"?item.text:undefined,position:{x:item.x,y:item.y,width:item.width,height:item.height},fontSize:item.fontSize,color:item.color,fill:item.fill,filter:item.presetFilter||"",brightness:item.brightness,contrast:item.contrast,saturation:item.saturation})),selectedElement:selectedIndex>=0?page().elements[selectedIndex]:null};
+        const response=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:question+"\n\nCURRENT PINAKI SELF CREATE CANVAS (JSON): "+JSON.stringify(context),tool:"design-assistant",system:"You are My AI, the design assistant inside Pinaki Ethos Self Create. Use the supplied canvas context to give specific, practical design guidance about layout, spacing, hierarchy, colours, typography, image treatment, composition, and the tools available in this editor. Never claim to have changed the canvas. Keep answers concise and actionable."})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"AI request failed.");
+        loading.textContent=data.reply||data.response||data.answer||data.message||"I could not generate a response.";
+    }catch(error){console.error("Pinaki AI Assistant error:",error);loading.textContent=error.message||"My AI could not respond right now. Your design is still saved locally."}
+    messages.scrollTop=messages.scrollHeight;
 }
 
 let prismSearchMode="image";
@@ -6741,6 +6643,31 @@ function addSearchImage(
 }
 
 
+
+function addPastedImageFile(file){
+    if(!file||!file.type||!file.type.startsWith("image/"))return false;
+    const reader=new FileReader();reader.onload=()=>{
+        if(typeof reader.result!=="string")return toast("Could not read that image.");
+        snapshot();page().elements.push({type:"image",src:reader.result,x:250,y:120,width:400,height:260,opacity:1,rotation:0,locked:false,objectFit:"contain",radius:8});
+        selectedIndex=page().elements.length-1;render();toast("Image added to your design");
+    };reader.onerror=()=>toast("Could not read that image.");reader.readAsDataURL(file);return true;
+}
+function handleImagePaste(event){
+    const items=Array.from(event.clipboardData?.items||[]),image=items.find(item=>item.kind==="file"&&item.type.startsWith("image/"));
+    if(image){const file=image.getAsFile();if(file){event.preventDefault();addPastedImageFile(file);return;}}
+    const text=event.clipboardData?.getData("text/plain")||"";
+    if(/^https?:\/\//i.test(text)&&/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(text)){event.preventDefault();addSearchImage(text,"Pasted image URL");}
+}
+document.addEventListener("paste",handleImagePaste);
+async function pasteImageFromClipboard(){
+    try{
+        if(!navigator.clipboard?.read)throw new Error("Clipboard image reading is not supported here. Copy an image and press Ctrl+V or ⌘V.");
+        const items=await navigator.clipboard.read();
+        for(const item of items){const type=item.types.find(value=>value.startsWith("image/"));if(type){addPastedImageFile(await item.getType(type));return;}}
+        toast("No copied image found.");
+    }catch(error){toast(error.message||"Clipboard access was blocked. Use Ctrl+V or ⌘V instead.");}
+}
+
 function addSearchText(
     title,
     snippet,
@@ -6823,7 +6750,33 @@ function addSearchText(
 }
 
 
-async function searchPrismImages(query, results, status){
+async function searchPrismImages(query,results,status){
+    results.innerHTML='<div class="search-empty">Searching Pinaki image results…</div>';
+    if(status)status.textContent="Searching Google image results inside Pinaki.";
+    try{
+        const response=await fetch("/api/google-search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,type:"image"})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"Google image search is unavailable.");
+        const images=(Array.isArray(data.results)?data.results:[]).map(item=>({title:item.title||item.name||"Image result",image:item.image||item.imageUrl||item.thumbnail||item.thumbnailUrl||item.image_url||""})).filter(item=>/^https?:\/\//i.test(item.image));
+        if(images.length){
+            results.innerHTML="";
+            images.slice(0,24).forEach(item=>{
+                const button=document.createElement("button");button.className="search-result image-result";button.type="button";
+                const img=document.createElement("img");img.src=item.image;img.alt=item.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="width:100%;max-height:150px;object-fit:contain;border-radius:8px";
+                const label=document.createElement("div");label.className="search-result-title";label.textContent=item.title;
+                button.append(img,label);button.addEventListener("click",()=>addSearchImage(item.image,item.title));results.appendChild(button);
+            });
+            if(status)status.textContent=images.length+" image results found. Select one to add it to the canvas.";
+            return;
+        }
+        throw new Error("No usable Google image previews were returned.");
+    }catch(error){
+        console.warn("Pinaki Google image search unavailable; trying free Wikimedia images.",error);
+        if(status)status.textContent="Google image search unavailable. Trying free Wikimedia images…";
+        return searchPrismImagesWikimedia(query,results,status);
+    }
+}
+
+async function searchPrismImagesWikimedia(query, results, status){
 
     results.innerHTML = `
         <div class="search-empty">
