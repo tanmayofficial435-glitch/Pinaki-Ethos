@@ -449,12 +449,7 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
                 Pinaki <span>Ethos</span>
             </a>
 
-            <button
-                class="theme"
-                id="themeButton"
-                onclick="toggleTheme()">
-                ☀️ Light
-            </button>
+            <span class="account-label">SECURE ACCOUNT ACCESS</span>
 
         </div>
 
@@ -476,7 +471,7 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
             </p>
 
 
-            <div id="clerk-auth" style="min-height: 360px;"></div>
+            <div id="clerk-auth"></div>
 
 
 
@@ -488,8 +483,7 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
 
 
             <div class="security">
-                🔒 Your password is sent directly to the
-                Pinaki Ethos backend and securely hashed.
+                🔒 Sign-in is securely handled by Clerk. Pinaki Ethos never receives your password.
             </div>
 
 
@@ -513,29 +507,7 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
         ========================================= */
 
         function applyTheme() {
-
-            const theme =
-                localStorage.getItem("prismTheme");
-
-            const button =
-                document.getElementById("themeButton");
-
-            if (theme === "light") {
-
-                document.body.classList.add(
-                    "light-theme"
-                );
-
-                button.textContent = "🌙 Dark";
-
-            } else {
-
-                document.body.classList.remove(
-                    "light-theme"
-                );
-
-                button.textContent = "☀️ Light";
-            }
+            document.body.classList.add("light-theme");
         }
 
 
@@ -681,3 +653,6 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
 
 </body>
 </html>
+<style id="pinaki-login-final-polish">
+html,body{color-scheme:light!important}body{background:radial-gradient(ellipse at 12% 12%,#e4eadb 0,transparent 34%),radial-gradient(ellipse at 88% 88%,#efe6d5 0,transparent 34%),#f7f6ef!important;color:#344438!important}.container{width:min(100%,500px)!important}.top{display:flex;align-items:center;justify-content:space-between}.account-label{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#71836b}.card{background:#fffef9!important;border:1px solid #e2e6dc!important;box-shadow:0 24px 70px rgba(43,55,39,.10)!important;border-radius:22px!important}#clerk-auth{min-height:0!important;width:100%!important;margin:0 auto!important}.cl-header{display:none!important}.security{line-height:1.6;color:#718071!important}
+</style>
