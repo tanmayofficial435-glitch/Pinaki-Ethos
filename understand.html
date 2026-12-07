@@ -177,7 +177,7 @@ Be clear, practical and suitable for a student.
     try{
         const response=await fetch("/api/ai",{
             method:"POST",
-            headers:{"Content-Type":"application/json"},
+            headers:{"Content-Type":"application/json","Authorization":"Bearer "+(localStorage.getItem("prismAuthToken")||localStorage.getItem("prismToken")||localStorage.getItem("token")||"")},
             body:JSON.stringify({
                 prompt:text,
                 system:system,
