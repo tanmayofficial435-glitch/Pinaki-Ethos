@@ -1138,7 +1138,8 @@ Make the result creative, specific and useful.
 
                             tool:
                                 "ai-design-generator-" +
-                                selectedStyle
+                                selectedStyle,
+                            operation_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("pe-" + Date.now() + "-" + Math.random().toString(36).slice(2))
 
                         })
                 }
