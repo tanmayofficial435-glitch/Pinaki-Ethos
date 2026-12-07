@@ -87,7 +87,7 @@ async function verifySessionToken(token, req) {
     Buffer.from(parts[2], "base64url")
   );
   if (!valid) throw tokenError("Your sign-in session could not be verified.", 401);
-  if (claims.azp) {
+  if (claims.azp && req.headers.origin) {
     let allowed;
     try { allowed = new URL(req.headers.origin).origin; } catch { throw tokenError("Your sign-in session is not valid for this website.", 401); }
     if (claims.azp !== allowed) throw tokenError("Your sign-in session is not valid for this website.", 401);
@@ -96,7 +96,10 @@ async function verifySessionToken(token, req) {
 }
 
 async function authenticateRequest(req) {
-  if (!sameOrigin(req)) throw tokenError("Request origin was not accepted.", 403);
+  // Mutating requests require a matching Origin. Read-only GET requests may omit Origin
+  // under the browser's same-origin fetch rules and are still protected by the bearer JWT.
+  if (req.method !== "GET" && !sameOrigin(req)) throw tokenError("Request origin was not accepted.", 403);
+  if (req.headers.origin && !sameOrigin(req)) throw tokenError("Request origin was not accepted.", 403);
   const authorization = String(req.headers.authorization || "");
   if (!authorization.startsWith("Bearer ")) throw tokenError("Sign in to Pinaki Ethos to use tokens.", 401);
   const userId = await verifySessionToken(authorization.slice(7), req);
