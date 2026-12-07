@@ -164,6 +164,46 @@ function appendEntry(metadata, entry) {
   };
 }
 
+
+async function reserveTokens(userId, feature, operationId) {
+  if (!/^[A-Za-z0-9_-]{12,100}$/.test(String(operationId || ""))) {
+    throw tokenError("A valid token operation ID is required. Please retry.", 400);
+  }
+  const idempotencyKey = "charge:" + operationId;
+  const { privateMeta } = await reloadUser(userId);
+  const existing = getLedger(privateMeta).find(item => item.idempotencyKey === idempotencyKey);
+  if (existing) throw tokenError("This operation was already submitted. Refresh before trying again.", 409);
+  const cost = getFeatureCost(feature);
+  const change = appendEntry(privateMeta, {
+    delta: -cost,
+    reason: "usage",
+    feature,
+    referenceId: operationId,
+    idempotencyKey,
+    description: feature + " usage"
+  });
+  await savePrivateMetadata(userId, change.metadata);
+  return { cost, operationId };
+}
+
+async function refundTokens(userId, feature, operationId, cost, description) {
+  const { privateMeta } = await reloadUser(userId);
+  const idempotencyKey = "refund:" + operationId;
+  if (getLedger(privateMeta).some(item => item.idempotencyKey === idempotencyKey)) {
+    return { refunded: false, duplicate: true };
+  }
+  const change = appendEntry(privateMeta, {
+    delta: Number(cost),
+    reason: "refund",
+    feature,
+    referenceId: operationId,
+    idempotencyKey,
+    description: description || ("Refund for failed " + feature + " operation")
+  });
+  await savePrivateMetadata(userId, change.metadata);
+  return { refunded: true, balance: change.balance };
+}
+
 function featureCosts() {
   return require("./token-costs");
 }
@@ -188,5 +228,7 @@ module.exports = {
   getLedger,
   appendEntry,
   getFeatureCost,
+  reserveTokens,
+  refundTokens,
   featureCosts
 };
