@@ -1,4 +1,5 @@
 const PINAKI_ETHOS_KNOWLEDGE = require("./pinaki-ethos-knowledge");
+const tokenEngine = require("./_lib/token-engine");
 
 module.exports = async function handler(req, res) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -49,6 +50,22 @@ module.exports = async function handler(req, res) {
 
     if (!prompt) {
         return res.status(400).json({ ok: false, error: "Please enter a message." });
+    }
+
+    let billing = null;
+    let userId = null;
+    try {
+        const account = await tokenEngine.authenticateRequest(req);
+        userId = account.userId;
+        const feature = String(body.tool || "chat").slice(0, 80);
+        const operationId = String(body.operation_id || "");
+        billing = await tokenEngine.reserveTokens(userId, feature, operationId);
+    } catch (error) {
+        const status = Number(error.status) || 500;
+        return res.status(status >= 400 && status < 600 ? status : 500).json({
+            ok: false,
+            error: status === 500 ? "Token service could not authorize this operation." : error.message
+        });
     }
 
     try {
@@ -114,9 +131,17 @@ module.exports = async function handler(req, res) {
             response: answer.trim(),
             reply: answer.trim(),
             answer: answer.trim(),
+            tokens_charged: billing?.cost || 0,
             conversation_id: data?.conversation_id || data?.result?.conversation_id || null,
                     });
     } catch (error) {
+        if (billing && userId) {
+            try {
+                await tokenEngine.refundTokens(userId, String(body.tool || "chat").slice(0, 80), billing.operationId, billing.cost);
+            } catch (refundError) {
+                console.error("Pinaki Ethos token refund failed:", refundError);
+            }
+        }
         console.error("Pinaki Ethos assistant service AI connection error:", error);
         return res.status(502).json({
             ok: false,
