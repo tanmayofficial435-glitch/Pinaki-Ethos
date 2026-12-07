@@ -10,17 +10,8 @@ module.exports = async function handler(req, res) {
   }
   try {
     const account = await engine.authenticateRequest(req);
-    const balance = engine.getBalance(account.privateMeta);
-    const ledger = engine.getLedger(account.privateMeta);
-    const costs = engine.featureCosts();
-    return res.status(200).json({
-      ok: true,
-      balance,
-      currency: "tokens",
-      recentTransactions: ledger.slice(-50).reverse(),
-      costs: costs.costs,
-      defaultCost: costs.defaultCost
-    });
+    const data = await engine.getTokenAccount(account.userId, account.privateMeta);
+    return res.status(200).json({ ok: true, currency: "tokens", ...data });
   } catch (error) {
     const status = Number(error.status) || 500;
     return res.status(status >= 400 && status < 600 ? status : 500).json({
