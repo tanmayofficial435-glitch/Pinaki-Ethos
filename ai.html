@@ -915,18 +915,15 @@
                         method: "POST",
 
                         headers: {
-                            "Content-Type":
-                                "application/json"
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + (localStorage.getItem("prismAuthToken") || localStorage.getItem("prismToken") || localStorage.getItem("token") || "")
                         },
 
-                        body:
-                            JSON.stringify({
-
-                                prompt: prompt,
-
-                                tool: "chat"
-
-                            })
+                        body: JSON.stringify({
+                            prompt: prompt,
+                            tool: "chat",
+                            operation_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("pe-" + Date.now() + "-" + Math.random().toString(36).slice(2))
+                        })
                     }
                 );
 
