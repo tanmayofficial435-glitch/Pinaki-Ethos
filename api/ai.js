@@ -38,16 +38,6 @@ module.exports = async function handler(req, res) {
         /\b(made|make|created|creator|founded|founder|built|developed|owner|owns)\b/.test(normalizedQuestion) &&
         /\b(pinaki\s*ethos|pinaki|this platform|this website)\b/.test(normalizedQuestion);
 
-    if (asksAboutCreator) {
-        const answer = "Pinaki Ethos was founded by Mr. Tanmay Satpute, with Mr. Prajwal Gosh as co-founder. The company name is Pinaki.";
-        return res.status(200).json({
-            ok: true,
-            response: answer,
-            reply: answer,
-            answer,
-                    });
-    }
-
     if (!prompt) {
         return res.status(400).json({ ok: false, error: "Please enter a message." });
     }
@@ -65,6 +55,17 @@ module.exports = async function handler(req, res) {
         return res.status(status >= 400 && status < 600 ? status : 500).json({
             ok: false,
             error: status === 500 ? "Token service could not authorize this operation." : error.message
+        });
+    }
+
+    if (asksAboutCreator) {
+        const answer = "Pinaki Ethos was founded by Mr. Tanmay Satpute, with Mr. Prajwal Ghosh as co-founder. The company name is Pinaki.";
+        return res.status(200).json({
+            ok: true,
+            response: answer,
+            reply: answer,
+            answer,
+            tokens_charged: billing?.cost || 0
         });
     }
 
