@@ -1123,8 +1123,8 @@ Make the result creative, specific and useful.
                         "POST",
 
                     headers: {
-                        "Content-Type":
-                            "application/json"
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + (localStorage.getItem("prismAuthToken") || localStorage.getItem("prismToken") || localStorage.getItem("token") || "")
                     },
 
                     body:
