@@ -784,7 +784,8 @@ Be specific and useful.
 
                         tool:
                             "presentation-coach-" +
-                            selectedMode
+                            selectedMode,
+                        operation_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("pe-" + Date.now() + "-" + Math.random().toString(36).slice(2))
                     })
                 }
             );
