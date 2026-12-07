@@ -181,7 +181,8 @@ Be clear, practical and suitable for a student.
             body:JSON.stringify({
                 prompt:text,
                 system:system,
-                tool:"understand-project"
+                tool:"understand-project",
+                operation_id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("pe-"+Date.now()+"-"+Math.random().toString(36).slice(2))
             })
         });
 
