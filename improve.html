@@ -448,7 +448,8 @@ async function improveContent(){
 
                 system:prompts[selectedMode],
 
-                tool:"make-it-better"
+                tool:"make-it-better",
+                operation_id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("pe-"+Date.now()+"-"+Math.random().toString(36).slice(2))
 
             })
 
