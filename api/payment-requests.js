@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const tokenEngine = require("./_lib/token-engine");
 
 const CLERK_API_VERSION = "2026-08-20";
 const PACKS = {
@@ -83,7 +84,7 @@ async function verifySessionToken(token, req) {
   const publicKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
   const valid = crypto.verify("RSA-SHA256", Buffer.from(parts[0] + "." + parts[1]), publicKey, Buffer.from(parts[2], "base64url"));
   if (!valid) throw new Error("Your sign-in session could not be verified.");
-  if (claims.azp) {
+  if (claims.azp && req.headers.origin) {
     const allowed = new URL(req.headers.origin).origin;
     if (claims.azp !== allowed) throw new Error("Your sign-in session is not valid for this website.");
   }
@@ -109,7 +110,8 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ ok: false, error: "Method not allowed." });
   }
-  if (!sameOrigin(req)) return res.status(403).json({ ok: false, error: "Request origin was not accepted." });
+  if (req.method !== "GET" && !sameOrigin(req)) return res.status(403).json({ ok: false, error: "Request origin was not accepted." });
+  if (req.headers.origin && !sameOrigin(req)) return res.status(403).json({ ok: false, error: "Request origin was not accepted." });
   if (!process.env.CLERK_SECRET_KEY) return res.status(503).json({ ok: false, error: "Payment requests are not configured. Contact Pinaki Ethos support." });
   try {
     const authorization = String(req.headers.authorization || "");
@@ -118,7 +120,8 @@ module.exports = async function handler(req, res) {
     const user = await clerk("/users/" + encodeURIComponent(userId));
     const privateMeta = user.private_metadata || {};
     const requests = Array.isArray(privateMeta.pinakiEthosPayments) ? privateMeta.pinakiEthosPayments : [];
-    const balance = Math.max(0, Number(privateMeta.pinakiEthosTokenBalance) || 0);
+    const account = await tokenEngine.getTokenAccount(userId, privateMeta);
+    const balance = account.balance;
 
     if (req.method === "GET") {
       return res.status(200).json({ ok: true, balance, requests: requests.slice().reverse().slice(0, 20) });
