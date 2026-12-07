@@ -438,7 +438,8 @@ async function improveContent(){
             method:"POST",
 
             headers:{
-                "Content-Type":"application/json"
+                "Content-Type":"application/json",
+                "Authorization":"Bearer "+(localStorage.getItem("prismAuthToken")||localStorage.getItem("prismToken")||localStorage.getItem("token")||"")
             },
 
             body:JSON.stringify({
