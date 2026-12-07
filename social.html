@@ -455,7 +455,8 @@ Do not invent factual claims about the user's project.
             method:"POST",
 
             headers:{
-                "Content-Type":"application/json"
+                "Content-Type":"application/json",
+                "Authorization":"Bearer "+(localStorage.getItem("prismAuthToken")||localStorage.getItem("prismToken")||localStorage.getItem("token")||"")
             },
 
             body:JSON.stringify({
