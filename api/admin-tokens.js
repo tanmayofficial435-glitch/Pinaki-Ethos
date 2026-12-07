@@ -38,6 +38,8 @@ module.exports=async function(req,res){
   if(action==="adjust"){
    const userId=String(input.userId||"");const delta=Number(input.delta);
    if(!/^user_[A-Za-z0-9_-]+$/.test(userId)||!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>10000000)return res.status(400).json({ok:false,error:"Enter a valid member and non-zero token adjustment."});
+   const member=await engine.clerk("/users/"+encodeURIComponent(userId));
+   await engine.ensureTokenAccount(userId,member.private_metadata||{});
    const result=await engine.adminAdjustTokens(userId,delta,"admin_adjustment",String(input.description||"Management console adjustment").slice(0,160));
    return res.status(200).json({ok:true,message:"Token balance updated.",balance:Number(result.balance)||0});
   }
@@ -56,6 +58,14 @@ module.exports=async function(req,res){
   if(action==="allocate"){
    const ownerId=String(input.ownerId||"");const memberId=String(input.memberId||"");const amount=Number(input.amount);
    if(!/^user_[A-Za-z0-9_-]+$/.test(ownerId)||!/^user_[A-Za-z0-9_-]+$/.test(memberId)||!Number.isSafeInteger(amount)||amount<1)return res.status(400).json({ok:false,error:"Choose valid team accounts and a positive token amount."});
+   const [owner,member]=await Promise.all([
+    engine.clerk("/users/"+encodeURIComponent(ownerId)),
+    engine.clerk("/users/"+encodeURIComponent(memberId))
+   ]);
+   await Promise.all([
+    engine.ensureTokenAccount(ownerId,owner.private_metadata||{}),
+    engine.ensureTokenAccount(memberId,member.private_metadata||{})
+   ]);
    const allocationId=crypto.randomBytes(18).toString("hex");
    const result=await engine.allocateTeamTokens(ownerId,memberId,amount,allocationId);
    return res.status(200).json({ok:true,message:"Tokens allocated to the team member.",ownerBalance:result.ownerBalance,memberBalance:result.memberBalance});
