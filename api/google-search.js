@@ -28,7 +28,14 @@ module.exports = async function handler(req, res) {
     try { data = JSON.parse(raw); } catch { data = {}; }
     if (!upstream.ok) {
       const message = data?.error?.message || "Google Images search request failed.";
-      return res.status(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502).json({ ok: false, error: message });
+      const reason = data?.error?.errors?.[0]?.reason || data?.error?.status || "GOOGLE_API_ERROR";
+      console.error("Google Custom Search rejected request:", { status: upstream.status, reason, message });
+      return res.status(502).json({
+        ok: false,
+        error: "Google Images rejected the API request: " + message,
+        code: reason,
+        hint: "In Google Cloud Console, enable the Custom Search API and check that the API key has no HTTP-referrer restriction for this server-side request. Restrict the key to the Custom Search API instead. Also check quota and billing."
+      });
     }
     const results = (Array.isArray(data.items) ? data.items : []).map(item => ({
       title: item.title || "Image result",
