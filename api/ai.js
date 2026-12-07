@@ -68,6 +68,23 @@ module.exports = async function handler(req, res) {
         });
     }
 
+    async function failWithRefund(status, message) {
+        if (billing && userId) {
+            try {
+                await tokenEngine.refundTokens(
+                    userId,
+                    String(body.tool || "chat").slice(0, 80),
+                    billing.operationId,
+                    billing.cost,
+                    "Refund for unsuccessful AI response"
+                );
+            } catch (refundError) {
+                console.error("Pinaki Ethos token refund failed:", refundError);
+            }
+        }
+        return res.status(status).json({ ok: false, error: message });
+    }
+
     try {
         // CLOUDFLARE_WORKER_URL may be either the Worker base URL or its full /api/chat URL.
         const endpoint = new URL(workerUrl);
@@ -100,19 +117,13 @@ module.exports = async function handler(req, res) {
             data = JSON.parse(raw);
         } catch {
             console.error("assistant service Pinaki Intelligence returned non-JSON:", upstream.status, raw.slice(0, 500));
-            return res.status(502).json({
-                ok: false,
-                error: "Pinaki Intelligence assistant service returned an invalid response. Please try again later."
-            });
+            return failWithRefund(502, "Pinaki Intelligence assistant service returned an invalid response. Please try again later.");
         }
 
         if (!upstream.ok) {
             const message = data?.error || data?.message || "assistant service Pinaki Intelligence request failed.";
             console.error("assistant service Pinaki Intelligence error:", upstream.status, message);
-            return res.status(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502).json({
-                ok: false,
-                error: String(message)
-            });
+            return failWithRefund(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502, String(message));
         }
 
         const answer = data?.reply || data?.response || data?.answer ||
@@ -120,10 +131,7 @@ module.exports = async function handler(req, res) {
 
         if (typeof answer !== "string" || !answer.trim()) {
             console.error("assistant service Pinaki Intelligence returned no answer:", JSON.stringify(data).slice(0, 1000));
-            return res.status(502).json({
-                ok: false,
-                error: "Pinaki Intelligence assistant service connected but returned no reply. Please try again later."
-            });
+            return failWithRefund(502, "Pinaki Intelligence assistant service connected but returned no reply. Please try again later.");
         }
 
         return res.status(200).json({
