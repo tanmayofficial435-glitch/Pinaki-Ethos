@@ -40,7 +40,7 @@ create table if not exists public.pe_token_feature_costs (
 insert into public.pe_token_feature_costs(feature,cost) values
  ('chat',1),('prism-magic',1),('social-media-studio',1),
  ('understand-project',1),('make-it-better',1),('presentation-coach',1),
- ('ai-design-generator',1),('campaign-studio',1)
+ ('ai-design-generator',1),('campaign-studio',1),('design-assistant',1),('editor',1)
 on conflict (feature) do nothing;
 
 create or replace function public.pe_ensure_token_account(p_user_id text, p_initial_balance bigint default 0)
@@ -93,7 +93,11 @@ declare v_cost integer; v_balance bigint; v_new bigint; v_key text;
 begin
   if p_operation_id !~ '^[A-Za-z0-9_-]{12,100}$' then raise exception 'A valid token operation ID is required'; end if;
   v_key:='charge:'||p_operation_id;
-  select cost into v_cost from pe_token_feature_costs where feature=p_feature;
+  select cost into v_cost from pe_token_feature_costs
+   where feature=case
+     when p_feature like 'presentation-coach-%' then 'presentation-coach'
+     when p_feature like 'ai-design-generator-%' then 'ai-design-generator'
+     else p_feature end;
   if v_cost is null then raise exception 'Feature token cost is not configured'; end if;
   select balance into v_balance from pe_token_accounts where user_id=p_user_id for update;
   if v_balance is null then raise exception 'Token account is not initialized'; end if;
