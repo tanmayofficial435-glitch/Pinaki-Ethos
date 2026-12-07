@@ -1,0 +1,192 @@
+const crypto = require("crypto");
+
+const CLERK_API_VERSION = "2026-08-20";
+let jwksCache = { uri: "", expiresAt: 0, keys: [] };
+
+function tokenError(message, status) {
+  const error = new Error(message);
+  error.status = status || 400;
+  return error;
+}
+
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim().toLowerCase();
+  if (!origin || !host) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.host.toLowerCase() === host &&
+      (parsed.protocol === "https:" || (parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)));
+  } catch {
+    return false;
+  }
+}
+
+async function clerk(path, options) {
+  const secret = process.env.CLERK_SECRET_KEY || "";
+  if (!secret) throw tokenError("Token service is not configured. Contact Pinaki Ethos support.", 503);
+  const response = await fetch("https://api.clerk.com/v1" + path, {
+    method: options?.method || "GET",
+    headers: {
+      Authorization: "Bearer " + secret,
+      "Content-Type": "application/json",
+      "Clerk-API-Version": CLERK_API_VERSION
+    },
+    body: options?.body ? JSON.stringify(options.body) : undefined,
+    signal: AbortSignal.timeout(10000)
+  });
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch {}
+  if (!response.ok) {
+    throw tokenError(data?.errors?.[0]?.long_message || data?.message || "Clerk request failed.", response.status);
+  }
+  return data;
+}
+
+async function verifySessionToken(token, req) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) throw tokenError("Sign in to your Pinaki Ethos account again.", 401);
+  let header, claims;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  } catch {
+    throw tokenError("Your sign-in session is invalid. Sign in again.", 401);
+  }
+  if (header.alg !== "RS256" || !header.kid || !claims.sub || !/^user_[A-Za-z0-9_-]+$/.test(claims.sub)) {
+    throw tokenError("Your sign-in session is invalid. Sign in again.", 401);
+  }
+  const now = Math.floor(Date.now() / 1000);
+  if (!claims.exp || claims.exp <= now || (claims.nbf && claims.nbf > now + 30)) {
+    throw tokenError("Your sign-in session expired. Sign in again.", 401);
+  }
+  const issuer = String(claims.iss || "").replace(/\/$/, "");
+  let issuerUrl;
+  try { issuerUrl = new URL(issuer); } catch { throw tokenError("Your sign-in session could not be verified.", 401); }
+  if (issuerUrl.protocol !== "https:" || !issuerUrl.hostname.includes("clerk")) {
+    throw tokenError("Your sign-in session could not be verified.", 401);
+  }
+  const jwksUrl = issuer + "/.well-known/jwks.json";
+  if (jwksCache.uri !== jwksUrl || jwksCache.expiresAt < Date.now()) {
+    const response = await fetch(jwksUrl, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw tokenError("Could not verify your sign-in session. Try again.", 503);
+    const data = await response.json();
+    jwksCache = { uri: jwksUrl, expiresAt: Date.now() + 10 * 60 * 1000, keys: data.keys || [] };
+  }
+  const jwk = jwksCache.keys.find(key => key.kid === header.kid);
+  if (!jwk) throw tokenError("Your sign-in session key has expired. Sign in again.", 401);
+  const publicKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
+  const valid = crypto.verify(
+    "RSA-SHA256",
+    Buffer.from(parts[0] + "." + parts[1]),
+    publicKey,
+    Buffer.from(parts[2], "base64url")
+  );
+  if (!valid) throw tokenError("Your sign-in session could not be verified.", 401);
+  if (claims.azp) {
+    let allowed;
+    try { allowed = new URL(req.headers.origin).origin; } catch { throw tokenError("Your sign-in session is not valid for this website.", 401); }
+    if (claims.azp !== allowed) throw tokenError("Your sign-in session is not valid for this website.", 401);
+  }
+  return claims.sub;
+}
+
+async function authenticateRequest(req) {
+  if (!sameOrigin(req)) throw tokenError("Request origin was not accepted.", 403);
+  const authorization = String(req.headers.authorization || "");
+  if (!authorization.startsWith("Bearer ")) throw tokenError("Sign in to Pinaki Ethos to use tokens.", 401);
+  const userId = await verifySessionToken(authorization.slice(7), req);
+  const user = await clerk("/users/" + encodeURIComponent(userId));
+  return { userId, user, privateMeta: user.private_metadata || {} };
+}
+
+async function reloadUser(userId) {
+  const user = await clerk("/users/" + encodeURIComponent(userId));
+  return { user, privateMeta: user.private_metadata || {} };
+}
+
+async function savePrivateMetadata(userId, metadata) {
+  return clerk("/users/" + encodeURIComponent(userId) + "/metadata", {
+    method: "PATCH",
+    body: { private_metadata: metadata }
+  });
+}
+
+function getBalance(metadata) {
+  const balance = Number(metadata?.pinakiEthosTokenBalance || 0);
+  return Number.isSafeInteger(balance) && balance > 0 ? balance : 0;
+}
+
+function getLedger(metadata) {
+  return Array.isArray(metadata?.pinakiEthosTokenLedger)
+    ? metadata.pinakiEthosTokenLedger.slice()
+    : [];
+}
+
+function appendEntry(metadata, entry) {
+  const ledger = getLedger(metadata);
+  if (entry.idempotencyKey && ledger.some(item => item.idempotencyKey === entry.idempotencyKey)) {
+    throw tokenError("This token operation has already been processed.", 409);
+  }
+  const balance = getBalance(metadata);
+  const delta = Number(entry.delta);
+  if (!Number.isSafeInteger(delta) || delta === 0) throw tokenError("Invalid token transaction.", 400);
+  if (balance + delta < 0) {
+    throw tokenError("Not enough tokens. Add tokens to your balance before using this feature.", 402);
+  }
+  const nextBalance = balance + delta;
+  const row = {
+    id: "PET-" + crypto.randomBytes(9).toString("hex").toUpperCase(),
+    type: delta > 0 ? "credit" : "debit",
+    amount: Math.abs(delta),
+    delta,
+    balanceAfter: nextBalance,
+    reason: String(entry.reason || "adjustment").slice(0, 40),
+    feature: entry.feature ? String(entry.feature).slice(0, 80) : null,
+    referenceId: entry.referenceId ? String(entry.referenceId).slice(0, 100) : null,
+    idempotencyKey: entry.idempotencyKey ? String(entry.idempotencyKey).slice(0, 140) : null,
+    description: String(entry.description || "").slice(0, 180),
+    createdAt: new Date().toISOString()
+  };
+  const nextLedger = ledger.concat(row).slice(-200);
+  return {
+    balance: nextBalance,
+    ledger: nextLedger,
+    entry: row,
+    metadata: Object.assign({}, metadata, {
+      pinakiEthosTokenBalance: nextBalance,
+      pinakiEthosTokenLedger: nextLedger
+    })
+  };
+}
+
+function featureCosts() {
+  return require("./token-costs");
+}
+
+function getFeatureCost(feature) {
+  const costs = featureCosts();
+  const raw = costs.costs[feature] ?? costs.costs[costs.aliases[feature]] ?? costs.defaultCost;
+  const cost = Number(raw);
+  if (!Number.isSafeInteger(cost) || cost < 1) throw tokenError("This Pinaki Ethos feature does not have a valid token cost configured.", 503);
+  return cost;
+}
+
+module.exports = {
+  tokenError,
+  clerk,
+  sameOrigin,
+  authenticateRequest,
+  verifySessionToken,
+  reloadUser,
+  savePrivateMetadata,
+  getBalance,
+  getLedger,
+  appendEntry,
+  getFeatureCost,
+  featureCosts
+};
