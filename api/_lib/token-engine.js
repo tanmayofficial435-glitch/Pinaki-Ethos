@@ -234,6 +234,16 @@ async function featureCosts() {
   return supabaseRpc("pe_get_token_costs", {});
 }
 
+async function getFeatureCost(feature) {
+  const config = await featureCosts();
+  const aliases = config.aliases || {};
+  const key = aliases[feature] || (String(feature).startsWith("presentation-coach-") ? "presentation-coach" :
+    (String(feature).startsWith("ai-design-generator-") ? "ai-design-generator" : feature));
+  const value = Number((config.costs || {})[key] ?? config.defaultCost ?? 1);
+  if (!Number.isSafeInteger(value) || value < 1) throw tokenError("This feature does not have a valid token cost configured.",503);
+  return value;
+}
+
 async function adminAdjustTokens(userId, delta, reason, description) {
   return supabaseRpc("pe_admin_adjust_tokens", {
     p_user_id: userId, p_delta: Number(delta),
