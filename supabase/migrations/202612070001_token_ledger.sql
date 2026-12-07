@@ -23,6 +23,14 @@ create table if not exists public.pe_token_ledger (
 create index if not exists pe_token_ledger_user_created_idx
   on public.pe_token_ledger(user_id, created_at desc);
 
+create table if not exists public.pe_team_memberships (
+  owner_id text not null,
+  member_id text not null,
+  created_at timestamptz not null default now(),
+  primary key(owner_id,member_id),
+  check(owner_id <> member_id)
+);
+
 create table if not exists public.pe_token_feature_costs (
   feature text primary key,
   cost integer not null check (cost >= 1),
@@ -134,6 +142,191 @@ begin
   return jsonb_build_object('balance',v_new,'referenceId',v_ref);
 end $$;
 
+create or replace function public.pe_admin_link_team_member(p_owner_id text,p_member_id text)
+returns jsonb language plpgsql security definer set search_path=public as $
+begin
+  if p_owner_id !~ '^user_[A-Za-z0-9_-]+
+returns jsonb language plpgsql security definer set search_path=public as $$
+begin
+  if p_feature !~ '^[a-z0-9-]{2,80}$' or p_cost<1 or p_cost>100000 then raise exception 'Invalid feature cost'; end if;
+  insert into pe_token_feature_costs(feature,cost,updated_at) values(p_feature,p_cost,now())
+  on conflict(feature) do update set cost=excluded.cost,updated_at=now();
+  return jsonb_build_object('feature',p_feature,'cost',p_cost);
+end $$;
+
+create or replace function public.pe_allocate_team_tokens(p_owner_id text,p_member_id text,p_amount bigint,p_allocation_id text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_owner bigint; v_member bigint; v_new_owner bigint; v_new_member bigint;
+begin
+  if p_owner_id=p_member_id or p_amount<1 or p_amount>1000000 or p_allocation_id !~ '^[A-Za-z0-9_-]{12,100}
+  insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
+  select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
+  select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
+  if v_owner is null then raise exception 'Owner token account is not initialized'; end if;
+  if v_owner<p_amount then raise exception 'Not enough tokens to allocate'; end if;
+  if exists(select 1 from pe_token_ledger where user_id=p_owner_id and idempotency_key='allocation-out:'||p_allocation_id) then
+    raise exception 'This allocation has already been processed';
+  end if;
+  v_new_owner:=v_owner-p_amount; v_new_member:=v_member+p_amount;
+  update pe_token_accounts set balance=v_new_owner,updated_at=now() where user_id=p_owner_id;
+  update pe_token_accounts set balance=v_new_member,updated_at=now() where user_id=p_member_id;
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_owner_id,-p_amount,v_new_owner,'team_allocation','to:'||p_member_id,'allocation-out:'||p_allocation_id,'Tokens allocated to team member');
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_member_id,p_amount,v_new_member,'team_allocation','from:'||p_owner_id,'allocation-in:'||p_allocation_id,'Tokens received from team owner');
+  return jsonb_build_object('ownerBalance',v_new_owner,'memberBalance',v_new_member);
+end $$;
+
+revoke all on function public.pe_ensure_token_account(text,bigint) from public,anon,authenticated;
+revoke all on function public.pe_get_token_account(text) from public,anon,authenticated;
+revoke all on function public.pe_get_token_costs() from public,anon,authenticated;
+revoke all on function public.pe_reserve_tokens(text,text,text) from public,anon,authenticated;
+revoke all on function public.pe_refund_tokens(text,text,text,integer,text) from public,anon,authenticated;
+revoke all on function public.pe_admin_adjust_tokens(text,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.pe_set_token_cost(text,integer) from public,anon,authenticated;
+revoke all on function public.pe_admin_link_team_member(text,text) from public,anon,authenticated;
+revoke all on function public.pe_allocate_team_tokens(text,text,bigint,text) from public,anon,authenticated;
+grant execute on function public.pe_ensure_token_account(text,bigint) to service_role;
+grant execute on function public.pe_get_token_account(text) to service_role;
+grant execute on function public.pe_get_token_costs() to service_role;
+grant execute on function public.pe_reserve_tokens(text,text,text) to service_role;
+grant execute on function public.pe_refund_tokens(text,text,text,integer,text) to service_role;
+grant execute on function public.pe_admin_adjust_tokens(text,bigint,text,text) to service_role;
+grant execute on function public.pe_set_token_cost(text,integer) to service_role;
+grant execute on function public.pe_admin_link_team_member(text,text) to service_role;
+grant execute on function public.pe_allocate_team_tokens(text,text,bigint,text) to service_role;
+ then raise exception 'Invalid allocation'; end if;
+  if not exists(select 1 from pe_team_memberships where owner_id=p_owner_id and member_id=p_member_id) then
+    raise exception 'This account is not an authorised member of your team';
+  end if;
+  insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
+  select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
+  select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
+  if v_owner is null then raise exception 'Owner token account is not initialized'; end if;
+  if v_owner<p_amount then raise exception 'Not enough tokens to allocate'; end if;
+  if exists(select 1 from pe_token_ledger where user_id=p_owner_id and idempotency_key='allocation-out:'||p_allocation_id) then
+    raise exception 'This allocation has already been processed';
+  end if;
+  v_new_owner:=v_owner-p_amount; v_new_member:=v_member+p_amount;
+  update pe_token_accounts set balance=v_new_owner,updated_at=now() where user_id=p_owner_id;
+  update pe_token_accounts set balance=v_new_member,updated_at=now() where user_id=p_member_id;
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_owner_id,-p_amount,v_new_owner,'team_allocation','to:'||p_member_id,'allocation-out:'||p_allocation_id,'Tokens allocated to team member');
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_member_id,p_amount,v_new_member,'team_allocation','from:'||p_owner_id,'allocation-in:'||p_allocation_id,'Tokens received from team owner');
+  return jsonb_build_object('ownerBalance',v_new_owner,'memberBalance',v_new_member);
+end $$;
+
+revoke all on function public.pe_ensure_token_account(text,bigint) from public,anon,authenticated;
+revoke all on function public.pe_get_token_account(text) from public,anon,authenticated;
+revoke all on function public.pe_get_token_costs() from public,anon,authenticated;
+revoke all on function public.pe_reserve_tokens(text,text,text) from public,anon,authenticated;
+revoke all on function public.pe_refund_tokens(text,text,text,integer,text) from public,anon,authenticated;
+revoke all on function public.pe_admin_adjust_tokens(text,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.pe_set_token_cost(text,integer) from public,anon,authenticated;
+revoke all on function public.pe_allocate_team_tokens(text,text,bigint,text) from public,anon,authenticated;
+grant execute on function public.pe_ensure_token_account(text,bigint) to service_role;
+grant execute on function public.pe_get_token_account(text) to service_role;
+grant execute on function public.pe_get_token_costs() to service_role;
+grant execute on function public.pe_reserve_tokens(text,text,text) to service_role;
+grant execute on function public.pe_refund_tokens(text,text,text,integer,text) to service_role;
+grant execute on function public.pe_admin_adjust_tokens(text,bigint,text,text) to service_role;
+grant execute on function public.pe_set_token_cost(text,integer) to service_role;
+grant execute on function public.pe_allocate_team_tokens(text,text,bigint,text) to service_role;
+ or p_member_id !~ '^user_[A-Za-z0-9_-]+
+returns jsonb language plpgsql security definer set search_path=public as $$
+begin
+  if p_feature !~ '^[a-z0-9-]{2,80}$' or p_cost<1 or p_cost>100000 then raise exception 'Invalid feature cost'; end if;
+  insert into pe_token_feature_costs(feature,cost,updated_at) values(p_feature,p_cost,now())
+  on conflict(feature) do update set cost=excluded.cost,updated_at=now();
+  return jsonb_build_object('feature',p_feature,'cost',p_cost);
+end $$;
+
+create or replace function public.pe_allocate_team_tokens(p_owner_id text,p_member_id text,p_amount bigint,p_allocation_id text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_owner bigint; v_member bigint; v_new_owner bigint; v_new_member bigint;
+begin
+  if p_owner_id=p_member_id or p_amount<1 or p_amount>1000000 or p_allocation_id !~ '^[A-Za-z0-9_-]{12,100}
+  insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
+  select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
+  select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
+  if v_owner is null then raise exception 'Owner token account is not initialized'; end if;
+  if v_owner<p_amount then raise exception 'Not enough tokens to allocate'; end if;
+  if exists(select 1 from pe_token_ledger where user_id=p_owner_id and idempotency_key='allocation-out:'||p_allocation_id) then
+    raise exception 'This allocation has already been processed';
+  end if;
+  v_new_owner:=v_owner-p_amount; v_new_member:=v_member+p_amount;
+  update pe_token_accounts set balance=v_new_owner,updated_at=now() where user_id=p_owner_id;
+  update pe_token_accounts set balance=v_new_member,updated_at=now() where user_id=p_member_id;
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_owner_id,-p_amount,v_new_owner,'team_allocation','to:'||p_member_id,'allocation-out:'||p_allocation_id,'Tokens allocated to team member');
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_member_id,p_amount,v_new_member,'team_allocation','from:'||p_owner_id,'allocation-in:'||p_allocation_id,'Tokens received from team owner');
+  return jsonb_build_object('ownerBalance',v_new_owner,'memberBalance',v_new_member);
+end $$;
+
+revoke all on function public.pe_ensure_token_account(text,bigint) from public,anon,authenticated;
+revoke all on function public.pe_get_token_account(text) from public,anon,authenticated;
+revoke all on function public.pe_get_token_costs() from public,anon,authenticated;
+revoke all on function public.pe_reserve_tokens(text,text,text) from public,anon,authenticated;
+revoke all on function public.pe_refund_tokens(text,text,text,integer,text) from public,anon,authenticated;
+revoke all on function public.pe_admin_adjust_tokens(text,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.pe_set_token_cost(text,integer) from public,anon,authenticated;
+revoke all on function public.pe_allocate_team_tokens(text,text,bigint,text) from public,anon,authenticated;
+grant execute on function public.pe_ensure_token_account(text,bigint) to service_role;
+grant execute on function public.pe_get_token_account(text) to service_role;
+grant execute on function public.pe_get_token_costs() to service_role;
+grant execute on function public.pe_reserve_tokens(text,text,text) to service_role;
+grant execute on function public.pe_refund_tokens(text,text,text,integer,text) to service_role;
+grant execute on function public.pe_admin_adjust_tokens(text,bigint,text,text) to service_role;
+grant execute on function public.pe_set_token_cost(text,integer) to service_role;
+grant execute on function public.pe_allocate_team_tokens(text,text,bigint,text) to service_role;
+ then raise exception 'Invalid allocation'; end if;
+  if not exists(select 1 from pe_team_memberships where owner_id=p_owner_id and member_id=p_member_id) then
+    raise exception 'This account is not an authorised member of your team';
+  end if;
+  insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
+  select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
+  select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
+  if v_owner is null then raise exception 'Owner token account is not initialized'; end if;
+  if v_owner<p_amount then raise exception 'Not enough tokens to allocate'; end if;
+  if exists(select 1 from pe_token_ledger where user_id=p_owner_id and idempotency_key='allocation-out:'||p_allocation_id) then
+    raise exception 'This allocation has already been processed';
+  end if;
+  v_new_owner:=v_owner-p_amount; v_new_member:=v_member+p_amount;
+  update pe_token_accounts set balance=v_new_owner,updated_at=now() where user_id=p_owner_id;
+  update pe_token_accounts set balance=v_new_member,updated_at=now() where user_id=p_member_id;
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_owner_id,-p_amount,v_new_owner,'team_allocation','to:'||p_member_id,'allocation-out:'||p_allocation_id,'Tokens allocated to team member');
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_member_id,p_amount,v_new_member,'team_allocation','from:'||p_owner_id,'allocation-in:'||p_allocation_id,'Tokens received from team owner');
+  return jsonb_build_object('ownerBalance',v_new_owner,'memberBalance',v_new_member);
+end $$;
+
+revoke all on function public.pe_ensure_token_account(text,bigint) from public,anon,authenticated;
+revoke all on function public.pe_get_token_account(text) from public,anon,authenticated;
+revoke all on function public.pe_get_token_costs() from public,anon,authenticated;
+revoke all on function public.pe_reserve_tokens(text,text,text) from public,anon,authenticated;
+revoke all on function public.pe_refund_tokens(text,text,text,integer,text) from public,anon,authenticated;
+revoke all on function public.pe_admin_adjust_tokens(text,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.pe_set_token_cost(text,integer) from public,anon,authenticated;
+revoke all on function public.pe_allocate_team_tokens(text,text,bigint,text) from public,anon,authenticated;
+grant execute on function public.pe_ensure_token_account(text,bigint) to service_role;
+grant execute on function public.pe_get_token_account(text) to service_role;
+grant execute on function public.pe_get_token_costs() to service_role;
+grant execute on function public.pe_reserve_tokens(text,text,text) to service_role;
+grant execute on function public.pe_refund_tokens(text,text,text,integer,text) to service_role;
+grant execute on function public.pe_admin_adjust_tokens(text,bigint,text,text) to service_role;
+grant execute on function public.pe_set_token_cost(text,integer) to service_role;
+grant execute on function public.pe_allocate_team_tokens(text,text,bigint,text) to service_role;
+ or p_owner_id=p_member_id then
+    raise exception 'Invalid team member';
+  end if;
+  insert into pe_team_memberships(owner_id,member_id) values(p_owner_id,p_member_id)
+  on conflict(owner_id,member_id) do nothing;
+  return jsonb_build_object('linked',true);
+end $;
+
 create or replace function public.pe_set_token_cost(p_feature text,p_cost integer)
 returns jsonb language plpgsql security definer set search_path=public as $$
 begin
@@ -147,7 +340,45 @@ create or replace function public.pe_allocate_team_tokens(p_owner_id text,p_memb
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_owner bigint; v_member bigint; v_new_owner bigint; v_new_member bigint;
 begin
-  if p_owner_id=p_member_id or p_amount<1 or p_amount>1000000 or p_allocation_id !~ '^[A-Za-z0-9_-]{12,100}$' then raise exception 'Invalid allocation'; end if;
+  if p_owner_id=p_member_id or p_amount<1 or p_amount>1000000 or p_allocation_id !~ '^[A-Za-z0-9_-]{12,100}
+  insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
+  select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
+  select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
+  if v_owner is null then raise exception 'Owner token account is not initialized'; end if;
+  if v_owner<p_amount then raise exception 'Not enough tokens to allocate'; end if;
+  if exists(select 1 from pe_token_ledger where user_id=p_owner_id and idempotency_key='allocation-out:'||p_allocation_id) then
+    raise exception 'This allocation has already been processed';
+  end if;
+  v_new_owner:=v_owner-p_amount; v_new_member:=v_member+p_amount;
+  update pe_token_accounts set balance=v_new_owner,updated_at=now() where user_id=p_owner_id;
+  update pe_token_accounts set balance=v_new_member,updated_at=now() where user_id=p_member_id;
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_owner_id,-p_amount,v_new_owner,'team_allocation','to:'||p_member_id,'allocation-out:'||p_allocation_id,'Tokens allocated to team member');
+  insert into pe_token_ledger(user_id,delta,balance_after,reason,reference_id,idempotency_key,description)
+  values(p_member_id,p_amount,v_new_member,'team_allocation','from:'||p_owner_id,'allocation-in:'||p_allocation_id,'Tokens received from team owner');
+  return jsonb_build_object('ownerBalance',v_new_owner,'memberBalance',v_new_member);
+end $$;
+
+revoke all on function public.pe_ensure_token_account(text,bigint) from public,anon,authenticated;
+revoke all on function public.pe_get_token_account(text) from public,anon,authenticated;
+revoke all on function public.pe_get_token_costs() from public,anon,authenticated;
+revoke all on function public.pe_reserve_tokens(text,text,text) from public,anon,authenticated;
+revoke all on function public.pe_refund_tokens(text,text,text,integer,text) from public,anon,authenticated;
+revoke all on function public.pe_admin_adjust_tokens(text,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.pe_set_token_cost(text,integer) from public,anon,authenticated;
+revoke all on function public.pe_allocate_team_tokens(text,text,bigint,text) from public,anon,authenticated;
+grant execute on function public.pe_ensure_token_account(text,bigint) to service_role;
+grant execute on function public.pe_get_token_account(text) to service_role;
+grant execute on function public.pe_get_token_costs() to service_role;
+grant execute on function public.pe_reserve_tokens(text,text,text) to service_role;
+grant execute on function public.pe_refund_tokens(text,text,text,integer,text) to service_role;
+grant execute on function public.pe_admin_adjust_tokens(text,bigint,text,text) to service_role;
+grant execute on function public.pe_set_token_cost(text,integer) to service_role;
+grant execute on function public.pe_allocate_team_tokens(text,text,bigint,text) to service_role;
+ then raise exception 'Invalid allocation'; end if;
+  if not exists(select 1 from pe_team_memberships where owner_id=p_owner_id and member_id=p_member_id) then
+    raise exception 'This account is not an authorised member of your team';
+  end if;
   insert into pe_token_accounts(user_id,balance) values(p_member_id,0) on conflict(user_id) do nothing;
   select balance into v_owner from pe_token_accounts where user_id=p_owner_id for update;
   select balance into v_member from pe_token_accounts where user_id=p_member_id for update;
