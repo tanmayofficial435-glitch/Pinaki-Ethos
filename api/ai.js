@@ -59,7 +59,7 @@ module.exports = async function handler(req, res) {
         userId = account.userId;
         const feature = String(body.tool || "chat").slice(0, 80);
         const operationId = String(body.operation_id || "");
-        billing = await tokenEngine.reserveTokens(userId, feature, operationId);
+        billing = await tokenEngine.reserveTokens(userId, feature, operationId, account.privateMeta);
     } catch (error) {
         const status = Number(error.status) || 500;
         return res.status(status >= 400 && status < 600 ? status : 500).json({
