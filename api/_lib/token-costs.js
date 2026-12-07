@@ -12,7 +12,9 @@ module.exports = {
     "make-it-better": 1,
     "presentation-coach": 1,
     "ai-design-generator": 1,
-    "campaign-studio": 1
+    "campaign-studio": 1,
+    "design-assistant": 1,
+    editor: 1
   },
   aliases: {
     "presentation-coach-start": "presentation-coach",
