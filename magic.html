@@ -344,7 +344,8 @@ Be practical and student-friendly when appropriate.
 
                 system:system,
 
-                tool:"prism-magic"
+                tool:"prism-magic",
+                operation_id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("pe-"+Date.now()+"-"+Math.random().toString(36).slice(2))
 
             })
 
