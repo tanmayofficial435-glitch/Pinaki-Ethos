@@ -1,0 +1,65 @@
+const crypto = require("crypto");
+const engine = require("./_lib/token-engine");
+const COOKIE = "pe_admin_session";
+const LEGACY = "__Host-pe_admin_session";
+const TTL = 8 * 60 * 60;
+function cookie(req,name){for(const part of String(req.headers.cookie||"").split(";")){const i=part.indexOf("=");if(i>=0&&part.slice(0,i).trim()===name)return part.slice(i+1).trim();}return "";}
+function validAdmin(req){
+ const secret=process.env.ADMIN_SESSION_SECRET||"";
+ if((process.env.ADMIN_PASSWORD||"").length<12||secret.length<64)return false;
+ const parts=(cookie(req,COOKIE)||cookie(req,LEGACY)).split(".");
+ if(parts.length!==2||!/^[0-9]{13}$/.test(parts[0]))return false;
+ const expected=Buffer.from(crypto.createHmac("sha256",secret).update(parts[0]).digest("base64url"));
+ const actual=Buffer.from(parts[1]);
+ if(expected.length!==actual.length||!crypto.timingSafeEqual(expected,actual))return false;
+ const age=Date.now()-Number(parts[0]);return age>=-60000&&age<=TTL*1000;
+}
+function sameOrigin(req){
+ const origin=req.headers.origin;const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim().toLowerCase();
+ if(!origin||!host)return false;try{const u=new URL(origin);return u.host.toLowerCase()===host&&(u.protocol==="https:"||(u.protocol==="http:"&&["localhost","127.0.0.1"].includes(u.hostname)));}catch{return false;}
+}
+function body(req){if(req.body&&typeof req.body==="object")return req.body;if(typeof req.body==="string"){try{return JSON.parse(req.body)||{};}catch{}}return {};}
+function replyError(res,error){const status=Number(error.status)||500;return res.status(status>=400&&status<600?status:500).json({ok:false,error:status===500?"Token management could not complete the request. Check the database configuration.":String(error.message||"Request failed.").slice(0,220)});}
+module.exports=async function(req,res){
+ res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");
+ if(!["GET","POST"].includes(req.method)){res.setHeader("Allow","GET, POST");return res.status(405).json({ok:false,error:"Method not allowed."});}
+ if(!validAdmin(req))return res.status(401).json({ok:false,error:"Management session expired. Sign in again."});
+ if(req.method==="POST"&&!sameOrigin(req))return res.status(403).json({ok:false,error:"Request origin was not accepted."});
+ try{
+  if(req.method==="GET"){
+   const [users,costs]=await Promise.all([
+    engine.clerk("/users?limit=100&order_by=-created_at"),
+    engine.featureCosts()
+   ]);
+   const list=(Array.isArray(users)?users:[]).map(u=>({id:u.id,name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Pinaki member",email:(u.email_addresses||[]).find(e=>e.id===u.primary_email_address_id)?.email_address||(u.email_addresses||[])[0]?.email_address||""}));
+   return res.status(200).json({ok:true,users:list,costs:costs.costs||{}});
+  }
+  const input=body(req);const action=String(input.action||"");
+  if(action==="adjust"){
+   const userId=String(input.userId||"");const delta=Number(input.delta);
+   if(!/^user_[A-Za-z0-9_-]+$/.test(userId)||!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>10000000)return res.status(400).json({ok:false,error:"Enter a valid member and non-zero token adjustment."});
+   const result=await engine.adminAdjustTokens(userId,delta,"admin_adjustment",String(input.description||"Management console adjustment").slice(0,160));
+   return res.status(200).json({ok:true,message:"Token balance updated.",balance:Number(result.balance)||0});
+  }
+  if(action==="cost"){
+   const feature=String(input.feature||"");const cost=Number(input.cost);
+   if(!/^[a-z0-9-]{2,80}$/.test(feature)||!Number.isSafeInteger(cost)||cost<1||cost>100000)return res.status(400).json({ok:false,error:"Enter a valid feature and a token cost of at least 1."});
+   const result=await engine.setFeatureCost(feature,cost);
+   return res.status(200).json({ok:true,message:"Feature token cost saved.",feature:result.feature,cost:result.cost});
+  }
+  if(action==="link-team-member"){
+   const ownerId=String(input.ownerId||"");const memberId=String(input.memberId||"");
+   if(!/^user_[A-Za-z0-9_-]+$/.test(ownerId)||!/^user_[A-Za-z0-9_-]+$/.test(memberId))return res.status(400).json({ok:false,error:"Choose valid owner and member accounts."});
+   const result=await engine.supabaseRpc("pe_admin_link_team_member",{p_owner_id:ownerId,p_member_id:memberId});
+   return res.status(200).json({ok:true,message:"Team membership linked.",linked:result.linked});
+  }
+  if(action==="allocate"){
+   const ownerId=String(input.ownerId||"");const memberId=String(input.memberId||"");const amount=Number(input.amount);
+   if(!/^user_[A-Za-z0-9_-]+$/.test(ownerId)||!/^user_[A-Za-z0-9_-]+$/.test(memberId)||!Number.isSafeInteger(amount)||amount<1)return res.status(400).json({ok:false,error:"Choose valid team accounts and a positive token amount."});
+   const allocationId=crypto.randomBytes(18).toString("hex");
+   const result=await engine.allocateTeamTokens(ownerId,memberId,amount,allocationId);
+   return res.status(200).json({ok:true,message:"Tokens allocated to the team member.",ownerBalance:result.ownerBalance,memberBalance:result.memberBalance});
+  }
+  return res.status(400).json({ok:false,error:"Unsupported token management action."});
+ }catch(error){return replyError(res,error);}
+};
