@@ -168,56 +168,91 @@ function appendEntry(metadata, entry) {
 }
 
 
-async function reserveTokens(userId, feature, operationId) {
+
+async function supabaseRpc(name, args) {
+  const url = process.env.SUPABASE_URL || "";
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!/^https:\/\//.test(url) || !key) throw tokenError("The secure token database is not configured. Contact Pinaki Ethos support.", 503);
+  const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(args || {}),
+    signal: AbortSignal.timeout(12000)
+  });
+  const raw = await response.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch {}
+  if (!response.ok) {
+    const message = data?.message || data?.hint || "Secure token database request failed.";
+    throw tokenError(message, response.status === 404 || response.status === 400 ? 503 : response.status);
+  }
+  return data;
+}
+
+async function ensureTokenAccount(userId, metadata) {
+  const result = await supabaseRpc("pe_ensure_token_account", {
+    p_user_id: userId,
+    p_initial_balance: getBalance(metadata || {})
+  });
+  return Number(result?.balance) || 0;
+}
+
+async function getTokenAccount(userId, metadata) {
+  await ensureTokenAccount(userId, metadata);
+  const [account, costs] = await Promise.all([
+    supabaseRpc("pe_get_token_account", { p_user_id: userId }),
+    featureCosts()
+  ]);
+  return {
+    balance: Number(account?.balance) || 0,
+    recentTransactions: Array.isArray(account?.recentTransactions) ? account.recentTransactions : [],
+    costs: costs.costs || {},
+    defaultCost: costs.defaultCost || 1,
+    aliases: costs.aliases || {}
+  };
+}
+
+async function reserveTokens(userId, feature, operationId, metadata) {
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(String(operationId || ""))) {
     throw tokenError("A valid token operation ID is required. Please retry.", 400);
   }
-  const idempotencyKey = "charge:" + operationId;
-  const { privateMeta } = await reloadUser(userId);
-  const existing = getLedger(privateMeta).find(item => item.idempotencyKey === idempotencyKey);
-  if (existing) throw tokenError("This operation was already submitted. Refresh before trying again.", 409);
-  const cost = getFeatureCost(feature);
-  const change = appendEntry(privateMeta, {
-    delta: -cost,
-    reason: "usage",
-    feature,
-    referenceId: operationId,
-    idempotencyKey,
-    description: feature + " usage"
+  await ensureTokenAccount(userId, metadata || {});
+  const result = await supabaseRpc("pe_reserve_tokens", {
+    p_user_id: userId, p_feature: feature, p_operation_id: operationId
   });
-  await savePrivateMetadata(userId, change.metadata);
-  return { cost, operationId };
+  return { cost: Number(result?.cost), balance: Number(result?.balance), operationId };
 }
 
 async function refundTokens(userId, feature, operationId, cost, description) {
-  const { privateMeta } = await reloadUser(userId);
-  const idempotencyKey = "refund:" + operationId;
-  if (getLedger(privateMeta).some(item => item.idempotencyKey === idempotencyKey)) {
-    return { refunded: false, duplicate: true };
-  }
-  const change = appendEntry(privateMeta, {
-    delta: Number(cost),
-    reason: "refund",
-    feature,
-    referenceId: operationId,
-    idempotencyKey,
-    description: description || ("Refund for failed " + feature + " operation")
+  return supabaseRpc("pe_refund_tokens", {
+    p_user_id: userId, p_feature: feature, p_operation_id: operationId,
+    p_cost: Number(cost), p_description: description || null
   });
-  await savePrivateMetadata(userId, change.metadata);
-  return { refunded: true, balance: change.balance };
 }
 
-function featureCosts() {
-  return require("./token-costs");
+async function featureCosts() {
+  return supabaseRpc("pe_get_token_costs", {});
 }
 
-function getFeatureCost(feature) {
-  const costs = featureCosts();
-  const raw = costs.costs[feature] ?? costs.costs[costs.aliases[feature]] ?? costs.defaultCost;
-  const cost = Number(raw);
-  if (!Number.isSafeInteger(cost) || cost < 1) throw tokenError("This Pinaki Ethos feature does not have a valid token cost configured.", 503);
-  return cost;
+async function adminAdjustTokens(userId, delta, reason, description) {
+  return supabaseRpc("pe_admin_adjust_tokens", {
+    p_user_id: userId, p_delta: Number(delta),
+    p_reason: String(reason || "admin_adjustment"),
+    p_description: String(description || "")
+  });
 }
+
+async function setFeatureCost(feature, cost) {
+  return supabaseRpc("pe_set_token_cost", { p_feature: feature, p_cost: Number(cost) });
+}
+
+async function allocateTeamTokens(ownerId, memberId, amount, allocationId) {
+  return supabaseRpc("pe_allocate_team_tokens", {
+    p_owner_id: ownerId, p_member_id: memberId,
+    p_amount: Number(amount), p_allocation_id: allocationId
+  });
+}
+
 
 module.exports = {
   tokenError,
@@ -233,5 +268,11 @@ module.exports = {
   getFeatureCost,
   reserveTokens,
   refundTokens,
-  featureCosts
+  featureCosts,
+  supabaseRpc,
+  ensureTokenAccount,
+  getTokenAccount,
+  adminAdjustTokens,
+  setFeatureCost,
+  allocateTeamTokens
 };
