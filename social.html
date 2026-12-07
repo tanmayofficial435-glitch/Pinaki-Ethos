@@ -465,7 +465,8 @@ Do not invent factual claims about the user's project.
 
                 system:system,
 
-                tool:"social-media-studio"
+                tool:"social-media-studio",
+                operation_id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("pe-"+Date.now()+"-"+Math.random().toString(36).slice(2))
 
             })
 
