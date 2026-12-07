@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const tokenEngine = require("./_lib/token-engine");
 
 const COOKIE_NAME = "pe_admin_session";
 const LEGACY_COOKIE_NAME = "__Host-pe_admin_session";
@@ -137,13 +138,18 @@ module.exports = async function handler(req, res) {
         );
       });
       if (duplicate) return res.status(409).json({ok:false,error:"This transaction reference has already been approved for another order."});
-      const balance = Math.max(0,Number(privateMeta.pinakiEthosTokenBalance) || 0);
-      if (!Number.isSafeInteger(balance + tokens)) return res.status(400).json({ok:false,error:"Token balance limit reached."});
-      list[index] = Object.assign({},item,{status:"approved",verifiedAt:new Date().toISOString(),verifiedBy:"management_console"});
-      const ledger = Array.isArray(privateMeta.pinakiEthosTokenLedger) ? privateMeta.pinakiEthosTokenLedger.slice(-49) : [];
-      ledger.push({orderId:requestId,tokens,amount,reference:String(item.reference || ""),creditedAt:new Date().toISOString()});
-      await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list,pinakiEthosTokenBalance:balance+tokens,pinakiEthosTokenLedger:ledger})}});
-      return res.status(200).json({ok:true,message:tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance:balance+tokens});
+      await tokenEngine.ensureTokenAccount(userId,privateMeta);
+      const credit = await tokenEngine.supabaseRpc("pe_credit_purchase", {
+        p_user_id:userId,p_tokens:tokens,p_request_id:requestId,
+        p_description:"Verified UPI token pack · "+amount+" INR"
+      });
+      const balance = Number(credit?.balance);
+      if (!Number.isSafeInteger(balance) || balance < 0) return res.status(503).json({ok:false,error:"Token credit could not be confirmed. Refresh before retrying."});
+      list[index] = Object.assign({},item,{status:"approved",verifiedAt:item.verifiedAt||new Date().toISOString(),verifiedBy:"management_console"});
+      const legacyLedger = Array.isArray(privateMeta.pinakiEthosTokenLedger) ? privateMeta.pinakiEthosTokenLedger.slice(-49) : [];
+      if (!legacyLedger.some(row=>row.orderId===requestId)) legacyLedger.push({orderId:requestId,tokens,amount,reference:String(item.reference || ""),creditedAt:new Date().toISOString()});
+      await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list,pinakiEthosTokenBalance:balance,pinakiEthosTokenLedger:legacyLedger})}});
+      return res.status(200).json({ok:true,message:tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate)});
     }
     list[index] = Object.assign({},item,{status:"rejected",rejectedAt:new Date().toISOString(),rejectedBy:"management_console"});
     await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list})}});
