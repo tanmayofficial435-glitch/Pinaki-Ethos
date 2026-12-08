@@ -104,8 +104,10 @@ async function authenticateRequest(req) {
   if (!authorization.startsWith("Bearer ")) throw tokenError("Sign in to Pinaki Ethos to use tokens.", 401);
   const userId = await verifySessionToken(authorization.slice(7), req);
   const user = await clerk("/users/" + encodeURIComponent(userId));
+  const primaryEmail = (user.email_addresses || []).find(e => e.id === user.primary_email_address_id)?.email_address || (user.email_addresses || [])[0]?.email_address || "";
+  const ownerEmail = String(process.env.PINAKI_OWNER_EMAIL || "tanmay.official435@gmail.com").trim().toLowerCase();
   const ownerUserId = String(process.env.PINAKI_OWNER_USER_ID || "").trim();
-  const isOwner = !!ownerUserId && userId === ownerUserId;
+  const isOwner = (!!ownerUserId && userId === ownerUserId) || (!!primaryEmail && primaryEmail.trim().toLowerCase() === ownerEmail);
   return { userId, user, isOwner, privateMeta: Object.assign({}, user.private_metadata || {}, { __peOwnerUnlimited: isOwner }) };
 }
 
