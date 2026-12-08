@@ -27,21 +27,45 @@ module.exports=async function(req,res){
  if(req.method==="POST"&&!sameOrigin(req))return res.status(403).json({ok:false,error:"Request origin was not accepted."});
  try{
   if(req.method==="GET"){
-   const [users,costs]=await Promise.all([
-    engine.clerk("/users?limit=100&order_by=-created_at"),
-    engine.featureCosts()
+   const allUsers=[];let offset=0;
+   while(true){
+    const page=await engine.clerk("/users?limit=100&offset="+offset+"&order_by=-created_at");
+    if(!Array.isArray(page)||!page.length)break;
+    allUsers.push(...page);offset+=page.length;
+    if(page.length<100||offset>=10000)break;
+   }
+   const [costs,accounts,activity]=await Promise.all([
+    engine.featureCosts(),engine.listTokenAccounts(),engine.listTokenActivity()
    ]);
-   const list=(Array.isArray(users)?users:[]).map(u=>({id:u.id,name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Pinaki member",email:(u.email_addresses||[]).find(e=>e.id===u.primary_email_address_id)?.email_address||(u.email_addresses||[])[0]?.email_address||""}));
-   return res.status(200).json({ok:true,users:list,costs:costs.costs||{}});
+   const ownerEmail=String(process.env.PINAKI_OWNER_EMAIL||"tanmay.official435@gmail.com").trim().toLowerCase();
+   const ownerId=String(process.env.PINAKI_OWNER_USER_ID||"").trim();
+   const userMap=new Map();
+   const list=allUsers.map(u=>{
+    const email=(u.email_addresses||[]).find(e=>e.id===u.primary_email_address_id)?.email_address||(u.email_addresses||[])[0]?.email_address||"";
+    const isOwner=(ownerId&&u.id===ownerId)||email.trim().toLowerCase()===ownerEmail;
+    const name=[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||email||"Pinaki member";
+    const row={id:u.id,name,email,isOwner,balance:isOwner?null:0};
+    userMap.set(u.id,row);return row;
+   });
+   for(const a of accounts){const u=userMap.get(a.user_id);if(u&&!u.isOwner)u.balance=Number(a.balance)||0;}
+   const transactions=activity.map(x=>{
+    const u=userMap.get(x.user_id);
+    return {id:x.id,userId:x.user_id,name:u?.name||"Former/unknown member",email:u?.email||"",delta:Number(x.delta),amount:Math.abs(Number(x.delta)||0),balanceBefore:Number(x.balance_after)-Number(x.delta),balanceAfter:Number(x.balance_after),reason:x.reason,feature:x.feature,referenceId:x.reference_id,description:x.description,createdAt:x.created_at};
+   });
+   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length});
   }
   const input=body(req);const action=String(input.action||"");
   if(action==="adjust"){
    const userId=String(input.userId||"");const delta=Number(input.delta);
    if(!/^user_[A-Za-z0-9_-]+$/.test(userId)||!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>10000000)return res.status(400).json({ok:false,error:"Enter a valid member and non-zero token adjustment."});
    const member=await engine.clerk("/users/"+encodeURIComponent(userId));
+   const primaryEmail=(member.email_addresses||[]).find(e=>e.id===member.primary_email_address_id)?.email_address||(member.email_addresses||[])[0]?.email_address||"";
+   const isOwner=(String(process.env.PINAKI_OWNER_USER_ID||"")===userId)||(primaryEmail.trim().toLowerCase()===String(process.env.PINAKI_OWNER_EMAIL||"tanmay.official435@gmail.com").trim().toLowerCase());
+   if(isOwner)return res.status(400).json({ok:false,error:"The owner account has unlimited tokens and does not have a deductable balance."});
    await engine.ensureTokenAccount(userId,member.private_metadata||{});
-   const result=await engine.adminAdjustTokens(userId,delta,"admin_adjustment",String(input.description||"Management console adjustment").slice(0,160));
-   return res.status(200).json({ok:true,message:"Token balance updated.",balance:Number(result.balance)||0});
+   const before=await engine.supabaseRpc("pe_get_token_account",{p_user_id:userId});
+   const result=await engine.adminAdjustTokens(userId,delta,"admin_adjustment",String(input.description||"Management adjustment").slice(0,160));
+   return res.status(200).json({ok:true,message:"Token balance updated.",previousBalance:Number(before?.balance)||0,balance:Number(result.balance)||0,delta});
   }
   if(action==="cost"){
    const feature=String(input.feature||"");const cost=Number(input.cost);
