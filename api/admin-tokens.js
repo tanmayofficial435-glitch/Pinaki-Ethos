@@ -34,9 +34,13 @@ module.exports=async function(req,res){
     allUsers.push(...page);offset+=page.length;
     if(page.length<100||offset>=10000)break;
    }
-   const [costs,accounts,activity]=await Promise.all([
+   const dbResults=await Promise.allSettled([
     engine.featureCosts(),engine.listTokenAccounts(),engine.listTokenActivity()
    ]);
+   const dbReady=dbResults.every(x=>x.status==="fulfilled");
+   const costs=dbResults[0].status==="fulfilled"?dbResults[0].value:{costs:{}};
+   const accounts=dbResults[1].status==="fulfilled"?dbResults[1].value:[];
+   const activity=dbResults[2].status==="fulfilled"?dbResults[2].value:[];
    const ownerEmail=String(process.env.PINAKI_OWNER_EMAIL||"tanmay.official435@gmail.com").trim().toLowerCase();
    const ownerId=String(process.env.PINAKI_OWNER_USER_ID||"").trim();
    const userMap=new Map();
@@ -44,15 +48,15 @@ module.exports=async function(req,res){
     const email=(u.email_addresses||[]).find(e=>e.id===u.primary_email_address_id)?.email_address||(u.email_addresses||[])[0]?.email_address||"";
     const isOwner=(ownerId&&u.id===ownerId)||email.trim().toLowerCase()===ownerEmail;
     const name=[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||email||"Pinaki member";
-    const row={id:u.id,name,email,isOwner,balance:isOwner?null:0};
+    const row={id:u.id,name,email,isOwner,balance:isOwner?null:(dbReady?0:null)};
     userMap.set(u.id,row);return row;
    });
-   for(const a of accounts){const u=userMap.get(a.user_id);if(u&&!u.isOwner)u.balance=Number(a.balance)||0;}
+   for(const account of accounts){const u=userMap.get(account.user_id);if(u&&!u.isOwner)u.balance=Number(account.balance)||0;}
    const transactions=activity.map(x=>{
     const u=userMap.get(x.user_id);
     return {id:x.id,userId:x.user_id,name:u?.name||"Former/unknown member",email:u?.email||"",delta:Number(x.delta),amount:Math.abs(Number(x.delta)||0),balanceBefore:Number(x.balance_after)-Number(x.delta),balanceAfter:Number(x.balance_after),reason:x.reason,feature:x.feature,referenceId:x.reference_id,description:x.description,createdAt:x.created_at};
    });
-   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length});
+   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length,tokenDatabaseReady:dbReady,databaseWarning:dbReady?null:"Member accounts loaded. Token balances and transaction history need the Supabase token migration and credentials."});
   }
   const input=body(req);const action=String(input.action||"");
   if(action==="adjust"){
