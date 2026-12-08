@@ -104,7 +104,9 @@ async function authenticateRequest(req) {
   if (!authorization.startsWith("Bearer ")) throw tokenError("Sign in to Pinaki Ethos to use tokens.", 401);
   const userId = await verifySessionToken(authorization.slice(7), req);
   const user = await clerk("/users/" + encodeURIComponent(userId));
-  return { userId, user, privateMeta: user.private_metadata || {} };
+  const primaryEmail = (user.email_addresses || []).find(e => e.id === user.primary_email_address_id)?.email_address || (user.email_addresses || [])[0]?.email_address || "";
+  const ownerEmail = String(process.env.PINAKI_OWNER_EMAIL || "tanmay.official435@gmail.com").trim().toLowerCase();
+  return { userId, user, isOwner: primaryEmail.trim().toLowerCase() === ownerEmail, privateMeta: Object.assign({}, user.private_metadata || {}, { __peOwnerUnlimited: primaryEmail.trim().toLowerCase() === ownerEmail }) };
 }
 
 async function reloadUser(userId) {
@@ -189,7 +191,27 @@ async function supabaseRpc(name, args) {
   return data;
 }
 
-async function ensureTokenAccount(userId, metadata) {
+
+async function supabaseRows(table, query) {
+  const url = process.env.SUPABASE_URL || "";
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!/^https:\/\//.test(url) || !key) throw tokenError("The secure token database is not configured.",503);
+  const response = await fetch(url.replace(/\/$/,"") + "/rest/v1/" + table + "?" + query, {
+    headers: { apikey:key, Authorization:"Bearer "+key, Accept:"application/json" },
+    signal: AbortSignal.timeout(12000)
+  });
+  const raw=await response.text(); let data=[];
+  try{data=raw?JSON.parse(raw):[];}catch{}
+  if(!response.ok) throw tokenError(data?.message||"Could not read token records.",response.status);
+  return Array.isArray(data)?data:[];
+}
+async function listTokenAccounts() {
+  return supabaseRows("pe_token_accounts","select=user_id,balance,updated_at&order=updated_at.desc&limit=10000");
+}
+async function listTokenActivity() {
+  return supabaseRows("pe_token_ledger","select=id,user_id,delta,balance_after,reason,feature,reference_id,description,created_at&order=created_at.desc&limit=5000");
+}
+\nasync function ensureTokenAccount(userId, metadata) {
   const result = await supabaseRpc("pe_ensure_token_account", {
     p_user_id: userId,
     p_initial_balance: getBalance(metadata || {})
