@@ -19,11 +19,11 @@ function sameOrigin(req){
  if(!origin||!host)return false;try{const u=new URL(origin);return u.host.toLowerCase()===host&&(u.protocol==="https:"||(u.protocol==="http:"&&["localhost","127.0.0.1"].includes(u.hostname)));}catch{return false;}
 }
 function body(req){if(req.body&&typeof req.body==="object")return req.body;if(typeof req.body==="string"){try{return JSON.parse(req.body)||{};}catch{}}return {};}
-function replyError(res,error){const status=Number(error.status)||500;return res.status(status>=400&&status<600?status:500).json({ok:false,error:status===500?"Token management could not complete the request. Check the database configuration.":String(error.message||"Request failed.").slice(0,220)});}
+function replyError(res,error){const upstreamStatus=Number(error.status)||500;const status=(upstreamStatus===401||upstreamStatus===403)?502:(upstreamStatus>=400&&upstreamStatus<600?upstreamStatus:500);const message=(upstreamStatus===401||upstreamStatus===403)?"The connected Clerk service rejected its server credentials. Check CLERK_SECRET_KEY in Vercel.":(status===500?"Token management could not complete the request. Check the database configuration.":String(error.message||"Request failed.").slice(0,220));return res.status(status).json({ok:false,code:"TOKEN_SERVICE_ERROR",error:message});}
 module.exports=async function(req,res){
  res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");
  if(!["GET","POST"].includes(req.method)){res.setHeader("Allow","GET, POST");return res.status(405).json({ok:false,error:"Method not allowed."});}
- if(!validAdmin(req))return res.status(401).json({ok:false,error:"Management session expired. Sign in again."});
+ if(!validAdmin(req))return res.status(401).json({ok:false,code:"ADMIN_SESSION_REQUIRED",error:"Management session expired. Sign in again."});
  if(req.method==="POST"&&!sameOrigin(req))return res.status(403).json({ok:false,error:"Request origin was not accepted."});
  try{
   if(req.method==="GET"){
