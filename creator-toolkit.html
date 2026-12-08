@@ -177,4 +177,6 @@ const limits=[['Instagram caption',2200],['Instagram bio',150],['YouTube title',
 $('makeNames').onclick=()=>{const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),project=slug($('nameProject').value)||'project',version=slug($('nameVersion').value)||'v01',names=$('nameItems').value.split('\n').map(slug).filter(Boolean);$('nameResults').textContent=names.length?names.map((n,i)=>project+'-'+n+'-'+version+'-'+String(i+1).padStart(2,'0')).join('\n'):'Enter at least one asset name.'};$('copyNames').onclick=()=>navigator.clipboard?.writeText($('nameResults').textContent);
 
 </script>
+
+<script src="/token-balance.js" defer></script>
 </body></html>
