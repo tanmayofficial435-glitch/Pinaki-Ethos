@@ -110,5 +110,7 @@ $("copy").addEventListener("click",async()=>{if(!output.value.trim()){status.tex
 $("download").addEventListener("click",()=>{if(!output.value.trim()){status.textContent="There is no campaign to export yet.";return;}const blob=new Blob([output.value],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="pinaki-ethos-campaign.txt";a.click();URL.revokeObjectURL(url);status.textContent="Campaign text exported."});
 $("clear").addEventListener("click",()=>{output.value="";status.textContent="Campaign draft cleared."});
 </script>
+
+<script src="/token-balance.js" defer></script>
 </body>
 </html>
