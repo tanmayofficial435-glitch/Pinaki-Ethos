@@ -213,7 +213,7 @@ async function listTokenAccounts() {
 async function listTokenActivity() {
   return supabaseRows("pe_token_ledger","select=id,user_id,delta,balance_after,reason,feature,reference_id,description,created_at&order=created_at.desc&limit=5000");
 }
-\nasync function ensureTokenAccount(userId, metadata) {
+async function ensureTokenAccount(userId, metadata) {
   const result = await supabaseRpc("pe_ensure_token_account", {
     p_user_id: userId,
     p_initial_balance: getBalance(metadata || {})
