@@ -308,5 +308,7 @@ module.exports = {
   getTokenAccount,
   adminAdjustTokens,
   setFeatureCost,
-  allocateTeamTokens
+  allocateTeamTokens,
+  listTokenAccounts,
+  listTokenActivity
 };
