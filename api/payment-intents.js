@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const tokenEngine = require("./_lib/token-engine");
 
 const PACKS = Object.freeze({
@@ -47,8 +48,9 @@ module.exports = async function handler(req, res) {
     }
 
     endpoint.pathname = "/api/v1/payments";
-    const idempotencyKey = "ethos-" + account.userId + "-" + operationId;
-    const externalReference = "ethos_" + account.userId + "_" + operationId;
+    const operationDigest = crypto.createHash("sha256").update(account.userId + ":" + operationId, "utf8").digest("hex");
+    const idempotencyKey = "ethos-" + operationDigest;
+    const externalReference = "ethos_" + operationDigest;
     const upstream = await fetch(endpoint.toString(), {
       method: "POST",
       headers: {
@@ -62,6 +64,7 @@ module.exports = async function handler(req, res) {
         externalReference
       }),
       signal: AbortSignal.timeout(10000),
+      redirect: "error",
       cache: "no-store"
     });
     const raw = await upstream.text();
@@ -72,7 +75,7 @@ module.exports = async function handler(req, res) {
       return reply(res, status, { ok: false, error: status === 409 ? "This checkout operation was reused with different details." : "Pinaki Payments could not create a test payment intent." });
     }
     const payment = data.payment || data.intent || null;
-    if (!payment || typeof payment.id !== "string" || payment.status !== "created" || data.testMode !== true || Number(payment.amount_minor) !== pack.amountMinor || payment.currency !== "INR" || (payment.external_reference || "") !== externalReference) {
+    if (!payment || typeof payment.id !== "string" || !/^pay_test_[A-Za-z0-9_-]{8,100}$/.test(payment.id) || payment.status !== "created" || data.testMode !== true || Number(payment.amount_minor) !== pack.amountMinor || payment.currency !== "INR" || (payment.external_reference || "") !== externalReference) {
       return reply(res, 502, { ok: false, error: "Pinaki Payments returned an unexpected test-intent response." });
     }
 
