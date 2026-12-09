@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
       return reply(res, status, { ok: false, error: status === 409 ? "This checkout operation was reused with different details." : "Pinaki Payments could not create a test payment intent." });
     }
     const payment = data.payment || data.intent || null;
-    if (!payment || typeof payment.id !== "string" || payment.status !== "created" || data.testMode !== true) {
+    if (!payment || typeof payment.id !== "string" || payment.status !== "created" || data.testMode !== true || Number(payment.amount_minor) !== pack.amountMinor || payment.currency !== "INR" || (payment.external_reference || "") !== externalReference) {
       return reply(res, 502, { ok: false, error: "Pinaki Payments returned an unexpected test-intent response." });
     }
 
