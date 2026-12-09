@@ -153,8 +153,7 @@ module.exports = async function handler(req, res) {
         const other = person.private_metadata?.pinakiEthosPayments;
         return Array.isArray(other) && other.some(payment =>
           payment.id !== requestId &&
-          String(payment.reference || "").replace(/\s+/g, "").toUpperCase() === reference &&
-          payment.status === "approved"
+          String(payment.reference || "").replace(/\s+/g, "").toUpperCase() === reference
         );
       });
       if (duplicate) return res.status(409).json({ok:false,error:"This transaction reference has already been approved for another order."});
