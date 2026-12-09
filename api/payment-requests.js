@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const tokenEngine = require("./_lib/token-engine");
+const { normalizePaymentReference, isValidPaymentReference, hashPaymentReference } = require("./_lib/payment-reference");
 
 const CLERK_API_VERSION = "2026-08-20";
 const PACKS = {
@@ -129,17 +130,17 @@ module.exports = async function handler(req, res) {
 
     const body = readBody(req);
     const pack = PACKS[String(body.tokens || "")];
-    const reference = String(body.reference || "").trim().replace(/\s+/g, "");
+    const reference = normalizePaymentReference(body.reference);
     if (!pack) return res.status(400).json({ ok: false, error: "Choose one of the available token packs." });
-    if (!/^[A-Za-z0-9-]{6,40}$/.test(reference)) return res.status(400).json({ ok: false, error: "Enter a valid UPI transaction reference (6–40 letters or numbers)." });
+    if (!isValidPaymentReference(reference)) return res.status(400).json({ ok: false, error: "Enter a valid UPI transaction reference (6–40 letters or numbers)." });
     if (requests.filter(item => item.status === "pending").length >= 5) {
       return res.status(429).json({ ok: false, error: "You already have several pending payment requests. Wait for review before submitting another." });
     }
     const allUsers = await listUsers();
-    const normalized = reference.toLowerCase();
+    const normalized = reference.toUpperCase();
     const duplicate = allUsers.some(person => {
       const list = person.private_metadata?.pinakiEthosPayments;
-      return Array.isArray(list) && list.some(item => String(item.reference || "").toLowerCase() === normalized);
+      return Array.isArray(list) && list.some(item => normalizePaymentReference(item.reference) === normalized);
     });
     if (duplicate) return res.status(409).json({ ok: false, error: "That transaction reference has already been submitted. Check it and contact support if you believe this is an error." });
 
@@ -151,6 +152,22 @@ module.exports = async function handler(req, res) {
       status: "pending",
       createdAt: new Date().toISOString()
     };
+    // The database uniqueness constraint closes the race left by the legacy
+    // cross-account Clerk metadata scan. Only a SHA-256 digest is stored.
+    let claim;
+    try {
+      claim = await tokenEngine.supabaseRpc("pe_claim_payment_reference", {
+        p_reference_hash: hashPaymentReference(reference),
+        p_user_id: userId,
+        p_request_id: request.id
+      });
+    } catch {
+      const unavailable = new Error("Secure payment-reference protection is not ready. Please try again later.");
+      unavailable.status = 503;
+      throw unavailable;
+    }
+    if (!claim?.claimed) return res.status(409).json({ ok: false, error: "That transaction reference has already been submitted. Check it and contact support if you believe this is an error." });
+
     const next = requests.concat(request).slice(-30);
     await clerk("/users/" + encodeURIComponent(userId) + "/metadata", {
       method: "PATCH",
