@@ -142,27 +142,26 @@ module.exports = async function handler(req, res) {
     const amount = Number(item.amount);
     if (!PACKS[tokens] || PACKS[tokens] !== amount) return res.status(400).json({ok:false,error:"The stored order amount does not match an available token pack."});
 
-    // The database transition is the decision lock. It is conditional on
-    // status='pending', so simultaneous approve/reject requests cannot both win.
-    // Retrying the same decision is safe and repairs a partial Clerk metadata write.
-    await claimTerminalStatus(requestId, userId, targetStatus);
-
     if (item.status !== "pending" && item.status !== targetStatus) {
       return res.status(409).json({ok:false,error:"This payment request has already been processed with a different decision."});
     }
 
     if (action === "approve") {
-      const reference = String(item.reference || "").toLowerCase();
+      const reference = String(item.reference || "").replace(/\\s+/g, "").toUpperCase();
       const users = await allUsers();
       const duplicate = users.some(person => {
         const other = person.private_metadata?.pinakiEthosPayments;
         return Array.isArray(other) && other.some(payment =>
           payment.id !== requestId &&
-          String(payment.reference || "").toLowerCase() === reference &&
+          String(payment.reference || "").replace(/\\s+/g, "").toUpperCase() === reference &&
           payment.status === "approved"
         );
       });
       if (duplicate) return res.status(409).json({ok:false,error:"This transaction reference has already been approved for another order."});
+
+      // Claim the terminal state only after legacy duplicate checks pass.
+      // This conditional database transition serializes approve vs reject.
+      await claimTerminalStatus(requestId, userId, targetStatus);
 
       // The purchase RPC must itself be idempotent by request ID. If the
       // following Clerk write fails, retrying this action reuses that ID.
@@ -182,6 +181,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ok:true,message:item.status === "approved" ? "Approval already recorded. Registry and token credit were reconciled." : tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate),referenceRegistrySynced:true,alreadyProcessed:item.status === targetStatus});
     }
 
+    await claimTerminalStatus(requestId, userId, targetStatus);
     if (item.status === "pending") {
       list[index] = Object.assign({},item,{status:"rejected",rejectedAt:new Date().toISOString(),rejectedBy:"management_console"});
       await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list})}});
