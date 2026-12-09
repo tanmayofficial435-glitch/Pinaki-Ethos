@@ -149,11 +149,25 @@ module.exports = async function handler(req, res) {
       const legacyLedger = Array.isArray(privateMeta.pinakiEthosTokenLedger) ? privateMeta.pinakiEthosTokenLedger.slice(-49) : [];
       if (!legacyLedger.some(row=>row.orderId===requestId)) legacyLedger.push({orderId:requestId,tokens,amount,reference:String(item.reference || ""),creditedAt:new Date().toISOString()});
       await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list,pinakiEthosTokenBalance:balance,pinakiEthosTokenLedger:legacyLedger})}});
-      return res.status(200).json({ok:true,message:tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate)});
+      let referenceRegistrySynced = false;
+      try {
+        const registry = await tokenEngine.supabaseRpc("pe_set_payment_reference_status", {
+          p_request_id: requestId, p_user_id: userId, p_status: "approved"
+        });
+        referenceRegistrySynced = Boolean(registry?.updated || registry?.alreadyProcessed);
+      } catch {}
+      return res.status(200).json({ok:true,message:tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate),referenceRegistrySynced});
     }
     list[index] = Object.assign({},item,{status:"rejected",rejectedAt:new Date().toISOString(),rejectedBy:"management_console"});
     await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list})}});
-    return res.status(200).json({ok:true,message:"Payment request rejected. No tokens were credited."});
+    let referenceRegistrySynced = false;
+    try {
+      const registry = await tokenEngine.supabaseRpc("pe_set_payment_reference_status", {
+        p_request_id: requestId, p_user_id: userId, p_status: "rejected"
+      });
+      referenceRegistrySynced = Boolean(registry?.updated || registry?.alreadyProcessed);
+    } catch {}
+    return res.status(200).json({ok:true,message:"Payment request rejected. No tokens were credited.",referenceRegistrySynced});
   } catch (error) {
     const status = Number(error.status) || 500;
     return res.status(status >= 400 && status < 600 ? status : 500).json({ok:false,error:status === 500 ? "The payment management service could not complete the request. Check Clerk configuration." : String(error.message || "Request failed.").slice(0,240)});
