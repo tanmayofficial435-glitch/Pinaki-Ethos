@@ -149,3 +149,11 @@ test("approval duplicate scan normalizes whitespace and case before locking the 
   assert.ok(duplicate >= 0 && lock > duplicate);
   assert.ok(source.includes('replace(/\\s+/g, "").toUpperCase()'));
 });
+
+test("approval blocks a reference already present in any other request state", () => {
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/admin-payments.js"), "utf8");
+  const duplicateBlock = source.slice(source.indexOf("const duplicate = users.some"), source.indexOf("if (duplicate)"));
+  assert.ok(duplicateBlock.includes("payment.id !== requestId"));
+  assert.ok(duplicateBlock.includes('String(payment.reference || "").replace(/\\s+/g, "").toUpperCase() === reference'));
+  assert.ok(!duplicateBlock.includes('payment.status === "approved"'));
+});
