@@ -40,8 +40,10 @@ test("payment request endpoint claims a unique digest before saving metadata", a
 test("review endpoint synchronizes claim state after approval or rejection", async () => {
   const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/admin-payments.js"), "utf8");
   assert.match(source, /pe_set_payment_reference_status/);
-  assert.match(source, /p_status: "approved"/);
-  assert.match(source, /p_status: "rejected"/);
+  assert.match(source, /p_status: status/);
+  assert.match(source, /claimTerminalStatus\\(requestId, userId, targetStatus\\)/);
+  assert.match(source, /result\\?\\.conflict/);
+  assert.match(source, /result\\?\\.notFound/);
 });
 
 test("Pinaki Payments bridge is server-side and test-key-only", () => {
