@@ -34,23 +34,31 @@ begin
   values (p_reference_hash, p_user_id, p_request_id, 'pending')
   on conflict do nothing;
 
+  -- Resolve conflicts deterministically. A request ID and a reference hash
+  -- must both identify the exact same row before a retry is considered valid.
   select *
     into v_row
     from public.pe_payment_reference_claims
-   where reference_hash = p_reference_hash
-      or request_id = p_request_id
-   limit 1;
+   where reference_hash = p_reference_hash;
 
-  if v_row.reference_hash = p_reference_hash
-     and v_row.user_id = p_user_id
-     and v_row.request_id = p_request_id then
-    return jsonb_build_object(
-      'claimed', true,
-      'duplicate', false,
-      'status', v_row.status
-    );
+  if found then
+    if v_row.user_id = p_user_id and v_row.request_id = p_request_id then
+      return jsonb_build_object('claimed', true, 'duplicate', false, 'status', v_row.status);
+    end if;
+    return jsonb_build_object('claimed', false, 'duplicate', true);
   end if;
 
+  select *
+    into v_row
+    from public.pe_payment_reference_claims
+   where request_id = p_request_id;
+
+  if found then
+    return jsonb_build_object('claimed', false, 'duplicate', true);
+  end if;
+
+  -- A conflict should have produced a visible row under READ COMMITTED.
+  -- If it did not, fail closed rather than claiming an unverified insert.
   return jsonb_build_object('claimed', false, 'duplicate', true);
 end;
 $$;
@@ -70,7 +78,7 @@ declare
 begin
   if coalesce(p_request_id, '') !~ '^PE-[A-F0-9]{14}$'
      or coalesce(p_user_id, '') !~ '^user_[A-Za-z0-9_-]+$'
-     or p_status not in ('approved', 'rejected') then
+     or coalesce(p_status, '') not in ('approved', 'rejected') then
     raise exception 'Invalid payment reference status update';
   end if;
 
