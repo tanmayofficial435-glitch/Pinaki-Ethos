@@ -118,3 +118,32 @@ test("staging runbooks prohibit production restore and real credentials in sourc
   assert.match(integration, /No real-money checkout/i);
   assert.match(integration, /No test response changes token balance/i);
 });
+
+
+test("payment-reference claim RPC resolves hash and request conflicts deterministically", () => {
+  const sql = require("node:fs").readFileSync(require("node:path").join(__dirname, "../supabase/migrations/202612090001_payment_reference_claims.sql"), "utf8");
+  assert.match(sql, /where reference_hash = p_reference_hash/);
+  assert.match(sql, /where request_id = p_request_id/);
+  assert.doesNotMatch(sql, /where reference_hash = p_reference_hash\\s+or request_id = p_request_id/i);
+  assert.match(sql, /coalesce\\(p_status, ''\\) not in \\('approved', 'rejected'\\)/);
+});
+
+test("admin payment decision claims the database state before credit and supports same-decision retries", () => {
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/admin-payments.js"), "utf8");
+  const approval = source.indexOf("await claimTerminalStatus(requestId, userId, targetStatus);");
+  const credit = source.indexOf('tokenEngine.supabaseRpc("pe_credit_purchase"');
+  assert.ok(approval >= 0 && credit > approval, "approval state must be locked before token credit");
+  assert.match(source, /if \\(item\\.status !== "pending" && item\\.status !== targetStatus\\)/);
+  assert.match(source, /alreadyProcessed/);
+  assert.match(source, /result\\?\\.conflict/);
+  assert.match(source, /result\\?\\.notFound/);
+  assert.doesNotMatch(source, /try \\{\\s*const registry = await tokenEngine\\.supabaseRpc/);
+});
+
+test("approval duplicate scan normalizes whitespace and case before locking the decision", () => {
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/admin-payments.js"), "utf8");
+  const duplicate = source.indexOf("const duplicate = users.some");
+  const lock = source.indexOf("await claimTerminalStatus(requestId, userId, targetStatus);");
+  assert.ok(duplicate >= 0 && lock > duplicate);
+  assert.match(source, /replace\\(\\/\\\\s\\+\\/g, ""\\)\\.toUpperCase\\(\\)/);
+});
