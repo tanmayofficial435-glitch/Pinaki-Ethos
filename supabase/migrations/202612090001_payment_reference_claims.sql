@@ -44,18 +44,47 @@ create or replace function public.pe_set_payment_reference_status(
   p_request_id text, p_user_id text, p_status text
 ) returns jsonb
 language plpgsql security definer set search_path=public as $$
-declare v_count integer;
+declare v_count integer; v_existing text;
 begin
-  if p_request_id !~ '^PE-[A-F0-9]{14}$'
-     or p_user_id !~ '^user_[A-Za-z0-9_-]+$'
+  if p_request_id !~ '^PE-[A-F0-9]{14}
+end $$;
+
+revoke all on public.pe_payment_reference_claims from public, anon, authenticated;
+revoke all on function public.pe_claim_payment_reference(text,text,text) from public, anon, authenticated;
+revoke all on function public.pe_set_payment_reference_status(text,text,text) from public, anon, authenticated;
+grant select, insert, update on public.pe_payment_reference_claims to service_role;
+grant execute on function public.pe_claim_payment_reference(text,text,text) to service_role;
+grant execute on function public.pe_set_payment_reference_status(text,text,text) to service_role;
+
+     or p_user_id !~ '^user_[A-Za-z0-9_-]+
+end $$;
+
+revoke all on public.pe_payment_reference_claims from public, anon, authenticated;
+revoke all on function public.pe_claim_payment_reference(text,text,text) from public, anon, authenticated;
+revoke all on function public.pe_set_payment_reference_status(text,text,text) from public, anon, authenticated;
+grant select, insert, update on public.pe_payment_reference_claims to service_role;
+grant execute on function public.pe_claim_payment_reference(text,text,text) to service_role;
+grant execute on function public.pe_set_payment_reference_status(text,text,text) to service_role;
+
      or p_status not in ('approved','rejected') then
     raise exception 'Invalid payment reference status update';
+  end if;
+  select status into v_existing from public.pe_payment_reference_claims
+   where request_id=p_request_id and user_id=p_user_id;
+  if v_existing is null then
+    return jsonb_build_object('updated',false,'alreadyProcessed',false,'notFound',true);
+  end if;
+  if v_existing=p_status then
+    return jsonb_build_object('updated',false,'alreadyProcessed',true);
+  end if;
+  if v_existing <> 'pending' then
+    return jsonb_build_object('updated',false,'alreadyProcessed',false,'conflict',true);
   end if;
   update public.pe_payment_reference_claims
      set status=p_status, updated_at=now()
    where request_id=p_request_id and user_id=p_user_id and status='pending';
   get diagnostics v_count = row_count;
-  return jsonb_build_object('updated',v_count=1,'alreadyProcessed',v_count=0);
+  return jsonb_build_object('updated',v_count=1,'alreadyProcessed',false);
 end $$;
 
 revoke all on public.pe_payment_reference_claims from public, anon, authenticated;
