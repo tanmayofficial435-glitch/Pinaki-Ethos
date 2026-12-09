@@ -1,4 +1,3 @@
-const crypto = require("crypto");
 const tokenEngine = require("./_lib/token-engine");
 
 const PACKS = Object.freeze({
@@ -28,7 +27,7 @@ module.exports = async function handler(req, res) {
     const pack = PACKS[String(body.tokens || "")];
     const operationId = String(body.operationId || "");
     if (!pack) return reply(res, 400, { ok: false, error: "Choose a valid token pack." });
-    if (!/^[A-Za-z0-9_-]{12,80}$/.test(operationId)) {
+    if (!/^[A-Za-z0-9_-]{12,40}$/.test(operationId)) {
       return reply(res, 400, { ok: false, error: "A valid checkout operation ID is required." });
     }
 
