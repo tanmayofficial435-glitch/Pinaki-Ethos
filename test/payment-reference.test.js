@@ -42,8 +42,8 @@ test("review endpoint synchronizes claim state after approval or rejection", asy
   assert.match(source, /pe_set_payment_reference_status/);
   assert.match(source, /p_status: status/);
   assert.ok(source.includes("claimTerminalStatus(requestId, userId, targetStatus)"));
-  assert.match(source, /result\\?\\.conflict/);
-  assert.match(source, /result\\?\\.notFound/);
+  assert.ok(source.includes("result?.conflict"));
+  assert.ok(source.includes("result?.notFound"));
 });
 
 test("Pinaki Payments bridge is server-side and test-key-only", () => {
