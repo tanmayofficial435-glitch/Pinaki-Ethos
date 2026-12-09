@@ -90,3 +90,28 @@ test("rollback refuses to drop a non-empty payment reference registry", () => {
   assert.match(sql, /Rollback refused/);
   assert.match(sql, /drop table public\.pe_payment_reference_claims/i);
 });
+
+test("isolated SQL verification script covers duplicate claims and terminal transitions", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const sql = fs.readFileSync(path.join(__dirname, "../supabase/tests/payment_reference_registry.sql"), "utf8");
+  assert.match(sql, /begin;[\s\S]*rollback;/i);
+  assert.match(sql, /Duplicate reference claim was accepted/);
+  assert.match(sql, /Repeated approval was not idempotent/);
+  assert.match(sql, /Conflicting terminal status was not rejected/);
+  assert.match(sql, /Invalid reference hash unexpectedly passed validation/);
+});
+
+test("staging runbooks prohibit production restore and real credentials in source control", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const backup = fs.readFileSync(path.join(__dirname, "../OPERATIONS/SUPABASE-BACKUP-RESTORE-REHEARSAL.md"), "utf8");
+  const merchant = fs.readFileSync(path.join(__dirname, "../OPERATIONS/TEST-MERCHANT-PROVISIONING.md"), "utf8");
+  const integration = fs.readFileSync(path.join(__dirname, "../OPERATIONS/ETHOS-ISOLATED-INTEGRATION-TEST-PLAN.md"), "utf8");
+  assert.match(backup, /isolated staging project/i);
+  assert.match(backup, /Never attempt an unplanned production restore/i);
+  assert.match(merchant, /Never put it in browser code, GitHub/i);
+  assert.match(merchant, /Revoke the key after the rehearsal/i);
+  assert.match(integration, /No real-money checkout/i);
+  assert.match(integration, /No test response changes token balance/i);
+});
