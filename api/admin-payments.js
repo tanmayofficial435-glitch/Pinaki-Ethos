@@ -147,13 +147,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === "approve") {
-      const reference = String(item.reference || "").replace(/\\s+/g, "").toUpperCase();
+      const reference = String(item.reference || "").replace(/\s+/g, "").toUpperCase();
       const users = await allUsers();
       const duplicate = users.some(person => {
         const other = person.private_metadata?.pinakiEthosPayments;
         return Array.isArray(other) && other.some(payment =>
           payment.id !== requestId &&
-          String(payment.reference || "").replace(/\\s+/g, "").toUpperCase() === reference &&
+          String(payment.reference || "").replace(/\s+/g, "").toUpperCase() === reference &&
           payment.status === "approved"
         );
       });
