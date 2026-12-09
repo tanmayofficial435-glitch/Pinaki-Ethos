@@ -41,7 +41,7 @@ test("review endpoint synchronizes claim state after approval or rejection", asy
   const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/admin-payments.js"), "utf8");
   assert.match(source, /pe_set_payment_reference_status/);
   assert.match(source, /p_status: status/);
-  assert.match(source, /claimTerminalStatus\\(requestId, userId, targetStatus\\)/);
+  assert.ok(source.includes("claimTerminalStatus(requestId, userId, targetStatus)"));
   assert.match(source, /result\\?\\.conflict/);
   assert.match(source, /result\\?\\.notFound/);
 });
