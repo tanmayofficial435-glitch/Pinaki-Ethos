@@ -58,6 +58,9 @@ test("Pinaki Payments bridge is server-side and test-key-only", () => {
   assert.doesNotMatch(source, /pe_credit_purchase|pe_admin_adjust_tokens/);
   assert.match(source, /amountMinor: pack\.amountMinor/);
   assert.match(source, /Idempotency-Key/);
+  assert.match(source, /createHash\("sha256"\)/);
+  assert.match(source, /redirect: "error"/);
+  assert.match(source, /\^pay_test_\[A-Za-z0-9_-\]\{8,100\}\$/);
 });
 
 test("payment reference migration enforces a unique digest and service-role-only RPCs", () => {
