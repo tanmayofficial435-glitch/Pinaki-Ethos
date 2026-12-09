@@ -50,6 +50,9 @@ test("Pinaki Payments bridge is server-side and test-key-only", () => {
   assert.match(source, /PINAKI_PAYMENTS_API_KEY/);
   assert.match(source, /apiKey\.startsWith\("pp_test_"/);
   assert.match(source, /testMode: true/);
+  assert.match(source, /Number\(payment\.amount_minor\) !== pack\.amountMinor/);
+  assert.match(source, /payment\.currency !== "INR"/);
+  assert.match(source, /payment\.external_reference/);
   assert.match(source, /previewOnly: true/);
   assert.match(source, /No money was collected and no tokens were credited/);
   assert.doesNotMatch(source, /pe_credit_purchase|pe_admin_adjust_tokens/);
