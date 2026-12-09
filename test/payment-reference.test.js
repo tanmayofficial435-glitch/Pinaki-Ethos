@@ -68,3 +68,25 @@ test("payment reference migration enforces a unique digest and service-role-only
   assert.match(sql, /revoke all on public\.pe_payment_reference_claims from public, anon, authenticated/);
   assert.match(sql, /grant execute on function public\.pe_claim_payment_reference/);
 });
+
+test("payment reference migration contains two complete, separately terminated functions", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const sql = fs.readFileSync(path.join(__dirname, "../supabase/migrations/202612090001_payment_reference_claims.sql"), "utf8");
+  assert.equal((sql.match(/create or replace function/g) || []).length, 2);
+  assert.equal((sql.match(/\n\$\$;/g) || []).length, 2);
+  assert.match(sql, /coalesce\(p_reference_hash, ''\) !~ '\^\[a-f0-9\]\{64\}\$'/);
+  assert.match(sql, /where request_id = p_request_id[\s\S]*?and user_id = p_user_id[\s\S]*?and status = 'pending'/);
+  assert.match(sql, /set search_path = pg_catalog, public/);
+  assert.doesNotMatch(sql, /end \$\$;[\s\S]*?or p_user_id !~/);
+});
+
+test("rollback refuses to drop a non-empty payment reference registry", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const sql = fs.readFileSync(path.join(__dirname, "../supabase/rollback/202612090001_payment_reference_claims.rollback.sql"), "utf8");
+  assert.match(sql, /lock table public\.pe_payment_reference_claims in access exclusive mode/i);
+  assert.match(sql, /if v_claim_count <> 0 then/i);
+  assert.match(sql, /Rollback refused/);
+  assert.match(sql, /drop table public\.pe_payment_reference_claims/i);
+});
