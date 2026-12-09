@@ -10,5 +10,8 @@
   "devDependencies": {
     "electron": "^44.4.3",
     "electron-builder": "^26.15.3"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }
