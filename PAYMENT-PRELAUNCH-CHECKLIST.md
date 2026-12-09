@@ -12,11 +12,19 @@ This checklist separates source work from actions that require external accounts
 | UPI reference normalization and uniqueness | Implemented in source; requires the new Supabase migration |
 | Duplicate reference review status | Implemented in source; legacy requests may not have registry rows |
 | Automated source tests | Passing in GitHub Actions |
-| Supabase backup and restore rehearsal | Not run; requires authorised isolated database access |
+| Supabase backup and restore rehearsal | Runbook added; rehearsal still requires authorised isolated database access |
 | Pinaki Payments merchant test key | Blocked on merchant setup and key issuance |
-| Provider-native checkout and webhook adapter | Blocked on provider selection and sandbox credentials |
+| Provider-native checkout and webhook adapter | Contract and acceptance criteria documented; implementation blocked on provider selection and sandbox credentials |
 | Provider status retrieval, refunds and reconciliation | Blocked on provider API access |
 | Production UPI processing | Not enabled; requires eligible onboarding and provider approval |
+
+## Supporting runbooks and test assets
+
+- `OPERATIONS/SUPABASE-BACKUP-RESTORE-REHEARSAL.md` — isolated backup, checksum, restore and verification procedure.
+- `supabase/tests/payment_reference_registry.sql` — transactional SQL checks for unique claims and terminal status transitions; run only in staging after migration.
+- `OPERATIONS/TEST-MERCHANT-PROVISIONING.md` — test merchant and least-privilege API key procedure.
+- `OPERATIONS/ETHOS-ISOLATED-INTEGRATION-TEST-PLAN.md` — server-to-server test bridge acceptance cases.
+- `supabase/rollback/202612090001_payment_reference_claims.rollback.sql` — guarded rollback that refuses to drop a registry containing claims.
 
 ## Release sequence
 
