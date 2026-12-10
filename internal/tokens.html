@@ -29,11 +29,46 @@ function renderTables(){
 function status(message,error){const el=$("status");el.textContent=message;el.className="status show"+(error?" error":"");}
 function options(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>'+users.map(u=>'<option value="'+u.id+'">'+(u.name||u.email||u.id)+' · '+u.id+'</option>').join("");}
 async function api(action,data){const response=await fetch("/api/admin-tokens",{method:action?"POST":"GET",credentials:"same-origin",cache:"no-store",headers:action?{"Content-Type":"application/json"}:{},body:action?JSON.stringify(Object.assign({action},data||{})):undefined});const result=await response.json().catch(()=>({}));if(response.status===401&&result.code==="ADMIN_SESSION_REQUIRED"){window.location.replace("/management?next=tokens");throw new Error("Management sign-in required. Redirecting to secure sign-in…");}if(!response.ok||!result.ok)throw new Error(result.error||"Request failed.");return result;}
-async function load(){try{const data=await api();users=data.users||[];transactions=data.transactions||[];renderTables();["adjustUser","owner","member","allocOwner","allocMember"].forEach(id=>options($(id),"Choose account"));const costs=data.costs||{};$("costs").innerHTML=Object.entries(costs).map(([feature,cost])=>'<div class="costrow"><strong>'+feature+'</strong><input type="number" min="1" max="100000" step="1" value="'+Number(cost)+'" data-feature="'+feature+'"><button class="btn" data-save-cost="'+feature+'">Save</button></div>').join("")||"No feature costs configured.";status("Loaded "+users.length+" member accounts."+(data.tokenDatabaseReady?" Token balances and history connected.":" Token database setup is still required."),!data.tokenDatabaseReady);}catch(e){$("memberRows").innerHTML='<tr><td colspan="3">Could not load members: '+esc(e.message)+'</td></tr>';$("activityRows").innerHTML='<tr><td colspan="7">Could not load transactions.</td></tr>';["adjustUser","owner","member","allocOwner","allocMember"].forEach(id=>$(id).innerHTML='<option value="">Members unavailable</option>');status(e.message,true);}}
+async function loadDirectory(){
+ const all=[];let offset=0;
+ while(offset<100000){
+  const response=await fetch("/api/admin-members?limit=100&offset="+offset,{credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(15000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||"Member directory request failed.");
+  const page=Array.isArray(data.users)?data.users:[];
+  all.push(...page);offset+=page.length;
+  if(page.length<100)break;
+ }
+ return all;
+}
+async function load(){
+ $("memberRows").innerHTML='<tr><td colspan="3">Loading all Pinaki Ethos accounts…</td></tr>';
+ $("adjustUser").innerHTML='<option value="">Loading members…</option>';
+ try{
+  const directoryPromise=loadDirectory();
+  const tokenPromise=api().catch(error=>({ok:false,error:error.message,users:[],transactions:[],costs:{},tokenDatabaseReady:false}));
+  const [directory,data]=await Promise.all([directoryPromise,tokenPromise]);
+  const tokenUsers=new Map((data.users||[]).map(u=>[u.id,u]));
+  users=directory.map(u=>{const token=tokenUsers.get(u.id);return Object.assign({},u,token||{balance:null,isOwner:false});});
+  transactions=data.transactions||[];
+  renderTables();
+  ["adjustUser","owner","member","allocOwner","allocMember"].forEach(id=>options($(id),"Choose account"));
+  const costs=data.costs||{};
+  $("costs").innerHTML=Object.entries(costs).map(([feature,cost])=>'<div class="costrow"><strong>'+esc(feature)+'</strong><input type="number" min="1" max="100000" step="1" value="'+Number(cost)+'" data-feature="'+esc(feature)+'"><button class="btn" data-save-cost="'+esc(feature)+'">Save</button></div>').join("")||"Feature costs unavailable.";
+  const warning=data.ok?(data.tokenDatabaseReady?" Token balances and history connected.":" Token database setup is still required."):" Member directory loaded; token details unavailable: "+data.error;
+  status("Loaded "+users.length+" Pinaki Ethos member accounts."+warning,!data.ok||!data.tokenDatabaseReady);
+ }catch(e){
+  $("memberRows").innerHTML='<tr><td colspan="3">Could not load members: '+esc(e.message)+'</td></tr>';
+  $("activityRows").innerHTML='<tr><td colspan="7">Could not load transactions.</td></tr>';
+  ["adjustUser","owner","member","allocOwner","allocMember"].forEach(id=>$(id).innerHTML='<option value="">Members unavailable</option>');
+  status(e.message,true);
+ }
+}
 $("refresh").addEventListener("click",load);
 $("adjust").addEventListener("click",async()=>{const userId=$("adjustUser").value,delta=Number($("delta").value);if(!userId||!Number.isSafeInteger(delta)||!delta){status("Choose a member and enter a non-zero whole-token adjustment.",true);return;}try{const d=await api("adjust",{userId,delta,description:$("description").value});status("Balance updated. Previous balance: "+d.previousBalance+" · New balance: "+d.balance+" tokens.");$("delta").value="";await load();}catch(e){status(e.message,true);}});
 $("costs").addEventListener("click",async e=>{const button=e.target.closest("[data-save-cost]");if(!button)return;const feature=button.dataset.saveCost;const input=$("costs").querySelector('[data-feature="'+feature+'"]');const cost=Number(input.value);if(!Number.isSafeInteger(cost)||cost<1){status("Token cost must be a positive whole number.",true);return;}try{await api("cost",{feature,cost});status("Updated "+feature+" to "+cost+" token(s) per operation.");}catch(e){status(e.message,true);}});
 $("link").addEventListener("click",async()=>{const ownerId=$("owner").value,memberId=$("member").value;if(!ownerId||!memberId||ownerId===memberId){status("Choose two different accounts.",true);return;}try{await api("link-team-member",{ownerId,memberId});status("Team membership authorised. Token transfers can now be made.");}catch(e){status(e.message,true);}});
 $("allocate").addEventListener("click",async()=>{const ownerId=$("allocOwner").value,memberId=$("allocMember").value,amount=Number($("amount").value);if(!ownerId||!memberId||ownerId===memberId||!Number.isSafeInteger(amount)||amount<1){status("Choose valid accounts and a positive whole-token amount.",true);return;}if(!confirm("Transfer "+amount+" tokens from the team owner's balance to this member?"))return;try{const d=await api("allocate",{ownerId,memberId,amount});status("Transfer complete. Owner: "+d.ownerBalance+" tokens. Member: "+d.memberBalance+" tokens.");$("amount").value="";}catch(e){status(e.message,true);}});
 load();
+setInterval(load,60000);
 </script></body></html>
