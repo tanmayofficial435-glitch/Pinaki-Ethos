@@ -275,3 +275,89 @@ body.light .hero,body.light-theme .hero{
 @media(max-width:700px){
   .card,.panel,.feature-card,.tool-card,.token-card{border-radius:7px!important}
 }
+
+
+/* =========================================================
+   PERMANENT LIGHT INTERFACE — shared across every page
+   ========================================================= */
+:root{
+  color-scheme:light!important;
+  --pe-page:#F8F7F3;
+  --pe-surface:#FFFFFF;
+  --pe-surface-soft:#EFE9DE;
+  --pe-text:#252B33;
+  --pe-text-muted:#68717B;
+  --pe-line:#E5E0D7;
+}
+html,body,body.light-theme,body.light,body:not(.dark-theme){
+  color-scheme:light!important;
+  color:var(--pe-text)!important;
+  background:var(--pe-page)!important;
+  background-image:none!important;
+}
+body::before,body::after{pointer-events:none}
+nav,.topbar,.navbar,header:not(.hero),.app-header{
+  color:var(--pe-navy)!important;
+  background:#FFFFFF!important;
+  border-color:var(--pe-line)!important;
+  box-shadow:0 2px 12px rgba(17,28,46,.045)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+nav a,header:not(.hero) a,.topbar a,.navbar a{color:var(--pe-navy)!important}
+nav .logo,nav .brand,.topbar .brand{color:var(--pe-navy)!important}
+.hero,.hero-section,.welcome-section,.page-hero,.banner:not(.creator-ribbon){
+  color:var(--pe-text)!important;
+  background:var(--pe-page)!important;
+  background-image:none!important;
+}
+.hero h1,.hero h2,.hero h3,.hero-section h1,.hero-section h2,
+.page-hero h1,.page-hero h2,h1,h2,h3,h4,h5,h6{
+  color:var(--pe-navy)!important;
+}
+.hero p,.hero-section p,.page-hero p,p,.description,.subtitle,.muted{
+  color:var(--pe-text-muted)!important;
+}
+.gradient-text,.gradient,.welcome-gradient{
+  color:var(--pe-gold-deep)!important;
+  background:none!important;
+  -webkit-text-fill-color:var(--pe-gold-deep)!important;
+}
+main,.container,.shell,.page-shell,.page-container,.content,.main-content,
+.workspace,.dashboard,.editor-layout,.settings-layout,.account-shell,
+section:not(.creator-ribbon){
+  color:var(--pe-text);
+}
+.card,.panel,.feature-card,.tool-card,.workspace-card,.settings-card,
+.modal-content,.dialog,.form-card,.stat-card,.project-card,.tile{
+  color:var(--pe-text)!important;
+  background:#FFFFFF!important;
+  border:1px solid var(--pe-line)!important;
+  box-shadow:0 3px 16px rgba(17,28,46,.045)!important;
+}
+input,textarea,select{
+  color:var(--pe-text)!important;
+  background:#FFFFFF!important;
+  border:1px solid #D9D5CC!important;
+}
+input::placeholder,textarea::placeholder{color:#89919A!important}
+button,.button,.btn,.primary-btn,.primary-button,.submit{
+  border-radius:5px!important;
+}
+.primary-btn,.primary-button,.submit,.btn-primary{
+  color:#111C2E!important;
+  background:#C6A875!important;
+  border:1px solid #C6A875!important;
+  box-shadow:none!important;
+}
+.secondary-btn,.secondary-button,.btn-secondary{
+  color:#252B33!important;
+  background:#FFFFFF!important;
+  border:1px solid #D9D5CC!important;
+}
+footer{color:var(--pe-text-muted)!important;background:var(--pe-page)!important;border-color:var(--pe-line)!important}
+#themeToggle,.theme-btn,.theme-toggle,button.theme,[data-theme-toggle]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:700px){
+  body{background:var(--pe-page)!important}
+  .hero,.hero-section,.page-hero{background:var(--pe-page)!important}
+}
