@@ -1,7 +1,12 @@
 (function(){
  const src="/favicon.svg";
+ const theme=document.createElement("link");
+ theme.rel="stylesheet";
+ theme.href="/luxury-theme.css";
+ theme.dataset.pinakiLuxuryTheme="1";
+ document.head.appendChild(theme);
  const css=document.createElement("style");
- css.textContent=".pe-brand-logo{width:34px;height:34px;flex:0 0 34px;display:inline-block;object-fit:contain;vertical-align:middle;border-radius:8px}.pe-brand-logo.pe-large{width:40px;height:40px;flex-basis:40px}.pe-logo-slot{display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden}";
+ css.textContent=".pe-brand-logo{width:34px;height:34px;flex:0 0 34px;display:inline-block;object-fit:contain;vertical-align:middle;border-radius:5px}.pe-brand-logo.pe-large{width:40px;height:40px;flex-basis:40px}.pe-logo-slot{display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden}";
  document.head.appendChild(css);
  function logo(slot,large){
   if(!slot||slot.dataset.peLogoReady==="1")return;
