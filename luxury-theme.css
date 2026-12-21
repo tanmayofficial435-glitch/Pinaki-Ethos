@@ -168,3 +168,110 @@ button{box-shadow:none}
   .tools-grid{grid-template-columns:1fr!important}
   nav{padding:14px 5%!important}
 }
+
+/* =========================================================
+   GLOBAL PINAKI ETHOS SYSTEM — shared across every product page
+   ========================================================= */
+:root{
+  color-scheme:light;
+  --pe-page: #F8F7F3;
+  --pe-surface: #FFFFFF;
+  --pe-surface-soft: #EFE9DE;
+  --pe-text: #252B33;
+  --pe-text-muted: #68717B;
+  --pe-line: #E5E0D7;
+}
+html,body{background:var(--pe-page)!important}
+body,body.light,body.light-theme{
+  color:var(--pe-text)!important;
+  background:var(--pe-page)!important;
+  background-image:none!important;
+}
+body.light,body.light-theme{color-scheme:light!important}
+main,.container,.shell,.page-shell,.page-container,.content,.main-content,
+.workspace,.dashboard,.editor-layout,.settings-layout,.account-shell{
+  color:var(--pe-text)!important;
+  background:transparent!important;
+}
+h1,h2,h3,h4,h5,h6,
+body.light h1,body.light h2,body.light h3,body.light h4,
+body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4{
+  color:var(--pe-navy)!important;
+}
+p,label,small,.muted,.subtitle,.sub,.description,.section-description,
+.helper-text,.form-hint,.empty-state,.text-muted{
+  color:var(--pe-muted)!important;
+}
+nav,.topbar,.sidebar,.app-sidebar,.workspace-sidebar,.management-sidebar,
+.creator-ribbon{
+  color:var(--pe-ivory)!important;
+  background:var(--pe-navy)!important;
+  border-color:rgba(198,168,117,.32)!important;
+  box-shadow:none!important;
+}
+nav a,.topbar a,.sidebar a,.app-sidebar a,.workspace-sidebar a{
+  color:var(--pe-ivory)!important;
+}
+nav a:hover,.sidebar a:hover,.workspace-sidebar a:hover{color:var(--pe-gold)!important}
+.card,.panel,.feature-card,.tool-card,.token-card,.workspace-card,.project-card,
+.settings-card,.form-card,.auth-card,.login-card,.glass-card,.tool-panel,
+.editor-panel,.member-card,.member-controls,.stat-card,.template-card,
+.history-card,.result-card,.output-card,.input-card,.upload-card,.cost,
+.section-card,.profile-card,.billing-card,.plan-card,.transaction-card{
+  color:var(--pe-text)!important;
+  background:var(--pe-surface)!important;
+  border:1px solid var(--pe-line)!important;
+  border-radius:8px!important;
+  box-shadow:0 3px 14px rgba(17,28,46,.045)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.card h1,.card h2,.card h3,.panel h1,.panel h2,.panel h3,
+.feature-card h3,.token-card h3,.plan-card h3{color:var(--pe-navy)!important}
+.card p,.panel p,.feature-card p,.token-card p{color:var(--pe-muted)!important}
+input,select,textarea,.search-box,.form-control{
+  color:var(--pe-text)!important;
+  background:#FFFFFF!important;
+  border-color:var(--pe-line)!important;
+}
+input::placeholder,textarea::placeholder{color:#8A9098!important}
+button,.btn,.primary-button,.primary-btn,.btn-primary,.buy-btn,.send-btn,
+.save-btn,.search-box button,.cta-button{
+  border-radius:5px!important;
+  box-shadow:none!important;
+}
+.primary-button,.primary-btn,.btn-primary,.buy-btn,.send-btn,.save-btn,
+.search-box button,.cta-button,button.primary{
+  color:var(--pe-navy)!important;
+  background:var(--pe-gold)!important;
+  border:1px solid var(--pe-gold)!important;
+}
+.secondary-button,.secondary-btn,.nav-btn,.theme-btn,.btn-secondary{
+  color:var(--pe-navy)!important;
+  background:transparent!important;
+  border:1px solid rgba(169,135,85,.48)!important;
+}
+a{color:var(--pe-gold-deep)}
+a:hover{color:var(--pe-navy)}
+footer{
+  color:var(--pe-muted)!important;
+  background:var(--pe-page)!important;
+  border-top:1px solid var(--pe-line)!important;
+}
+.hero,.hero-panel,.dark-panel,.welcome-hero{
+  color:var(--pe-ivory)!important;
+  background:var(--pe-navy)!important;
+  background-image:none!important;
+}
+.hero h1,.hero h2,.hero h3,.hero p,.hero .description,
+.hero .eyebrow,.hero .welcome,.hero label{
+  color:var(--pe-ivory)!important;
+}
+.hero .eyebrow,.hero .welcome{color:var(--pe-gold)!important}
+.hero .primary-btn,.hero .primary-button{color:var(--pe-navy)!important}
+body.light .hero,body.light-theme .hero{
+  color:var(--pe-ivory)!important;background:var(--pe-navy)!important;
+}
+@media(max-width:700px){
+  .card,.panel,.feature-card,.tool-card,.token-card{border-radius:7px!important}
+}
