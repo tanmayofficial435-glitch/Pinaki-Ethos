@@ -1,16 +1,74 @@
-/* Pinaki Ethos — shared reference design system for every page */
-:root{color-scheme:light!important;--ref-bg:#F7F7F5;--ref-paper:#FFFFFF;--ref-ink:#17243A;--ref-blue:#2865D8;--ref-muted:#626B78;--ref-border:#E2E5E9}
+/* Pinaki Ethos — permanent reference design system, shared across all branded pages.
+   Page-specific layouts and product content remain intact; this file standardizes the visual language. */
+:root{
+  color-scheme:light!important;
+  --ref-bg:#F7F7F5;--ref-paper:#FFFFFF;--ref-ink:#17243A;
+  --ref-blue:#2865D8;--ref-muted:#626B78;--ref-border:#E2E5E9;
+  --ref-navy:#17243A;--ref-soft:#F1F3F6;
+}
 html{color-scheme:light!important;background:var(--ref-bg)!important}
-body{color:var(--ref-ink)!important;background:var(--ref-bg)!important;background-image:none!important;color-scheme:light!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
-body.dark,body.dark-theme{color:var(--ref-ink)!important;background:var(--ref-bg)!important}
-nav,.navbar,.topbar,header.site-header,.app-header{background:#fff!important;color:var(--ref-ink)!important;border:0!important;border-bottom:1px solid var(--ref-border)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+body,body.light,body.light-theme,body.dark,body.dark-theme{
+  color:var(--ref-ink)!important;background:var(--ref-bg)!important;
+  background-image:none!important;color-scheme:light!important;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+}
+body::before,body::after{background-image:none!important}
+nav,.navbar,.topbar,header.site-header,.app-header{
+  background:#fff!important;color:var(--ref-ink)!important;
+  border:0!important;border-bottom:1px solid var(--ref-border)!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
+}
 nav a,.navbar a,.topbar a{color:#596373!important}
-.creator-ribbon,.founder-ribbon,.announcement-bar{background:#17243A!important;color:#fff!important;border:0!important;border-radius:0!important}
+.creator-ribbon,.founder-ribbon,.announcement-bar{
+  background:var(--ref-navy)!important;color:#fff!important;
+  border:0!important;border-radius:0!important;
+}
+.logo,.brand,.site-brand{color:var(--ref-ink)!important}
+.logo-orb,.brand-mark{background:var(--ref-blue)!important;color:#fff!important;box-shadow:none!important}
 h1,h2,h3,h4,h5,h6{color:var(--ref-ink)!important;letter-spacing:-.04em}
-p,.description,.subtitle,.muted{color:var(--ref-muted)!important}
-.card,.panel,.feature-card,.tool-card,.workspace-card,.settings-card,.form-card,.stat-card,.project-card,.tile{background:#fff!important;color:var(--ref-ink)!important;border:1px solid var(--ref-border)!important;border-radius:9px!important;box-shadow:none!important;backdrop-filter:none!important}
-input,textarea,select{background:#fff!important;color:var(--ref-ink)!important;border:1px solid #D5DAE1!important;border-radius:7px!important}
-button,.btn,.primary-btn,.primary-button,.btn-primary{box-shadow:none!important;border-radius:7px!important}
-.primary-btn,.primary-button,.btn-primary{background:var(--ref-blue)!important;color:#fff!important;border:1px solid var(--ref-blue)!important}
-.secondary-btn,.secondary-button,.btn-secondary{background:#fff!important;color:var(--ref-ink)!important;border:1px solid #D5DAE1!important}
-#themeToggle,#themeButton,.theme-btn,.theme-toggle,[data-theme-toggle]{display:none!important}
+p,.description,.subtitle,.muted,.helper-text{color:var(--ref-muted)!important}
+.gradient,.gradient-text,.text-gradient,.gradient-text span{
+  color:var(--ref-blue)!important;background:none!important;
+  -webkit-background-clip:initial!important;background-clip:initial!important;
+  -webkit-text-fill-color:var(--ref-blue)!important;
+}
+.card,.panel,.feature-card,.tool-card,.workspace-card,.settings-card,.form-card,
+.stat-card,.project-card,.tile,.token-card,.member-card,.pricing-card,.feature,
+[class*="-card"]{
+  background:#fff!important;color:var(--ref-ink)!important;
+  border:1px solid var(--ref-border)!important;border-radius:9px!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+.card h1,.card h2,.card h3,.panel h1,.panel h2,.panel h3,
+[class*="-card"] h1,[class*="-card"] h2,[class*="-card"] h3{color:var(--ref-ink)!important}
+.card p,.panel p,[class*="-card"] p{color:var(--ref-muted)!important}
+input,textarea,select{
+  background:#fff!important;color:var(--ref-ink)!important;
+  border:1px solid #D5DAE1!important;border-radius:7px!important;
+  box-shadow:none!important;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--ref-blue)!important;outline:0!important;
+  box-shadow:0 0 0 3px rgba(40,101,216,.10)!important;
+}
+button,.btn,.primary-btn,.primary-button,.btn-primary,.secondary-btn,.secondary-button,.btn-secondary{
+  box-shadow:none!important;border-radius:7px!important;
+}
+.primary-btn,.primary-button,.btn-primary,.buy-btn,.create-btn{
+  background:var(--ref-blue)!important;color:#fff!important;
+  border:1px solid var(--ref-blue)!important;
+}
+.secondary-btn,.secondary-button,.btn-secondary,.nav-btn,.quiet-btn,.profile-btn{
+  background:#fff!important;color:var(--ref-ink)!important;
+  border:1px solid #D5DAE1!important;
+}
+.sidebar{background:#fff!important;color:var(--ref-ink)!important;border-right:1px solid var(--ref-border)!important}
+.side-link{color:#596373!important}
+.side-link:hover,.side-link.active{background:#EEF2F8!important;color:var(--ref-ink)!important}
+footer{background:#fff!important;color:var(--ref-muted)!important;border-top:1px solid var(--ref-border)!important}
+#themeToggle,#themeButton,#themeBtn,.theme,.theme-btn,.theme-toggle,[data-theme-toggle]{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+@media(prefers-color-scheme:dark){
+  html,body{color-scheme:light!important;background:var(--ref-bg)!important;color:var(--ref-ink)!important}
+}
