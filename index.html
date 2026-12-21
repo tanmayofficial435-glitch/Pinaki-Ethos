@@ -1544,13 +1544,7 @@ overflow-y: auto;
                 Sign In / Log In
             </a>
 
-            <button
-                class="theme-btn"
-                id="themeToggle"
-                onclick="toggleTheme()"
-            >
-                ☀️ Light
-            </button>
+            
 
         </div>
 
@@ -2090,22 +2084,16 @@ overflow-y: auto;
         ==================================================== */
 
         function applyTheme() {
-            const savedTheme = localStorage.getItem("prismTheme");
-            const body = document.body;
+            document.documentElement.style.colorScheme = "light";
+            document.body.classList.remove("dark-theme");
+            document.body.classList.add("light-theme");
+            try { localStorage.setItem("prismTheme", "light"); } catch (_) {}
             const button = document.getElementById("themeToggle");
-            const dark = savedTheme === "dark";
-            body.classList.toggle("dark-theme", dark);
-            body.classList.remove("light-theme");
-            if (button) button.textContent = dark ? "☀️ Light" : "🌙 Dark";
+            if (button) button.remove();
         }
 
         function toggleTheme() {
-            const dark = !document.body.classList.contains("dark-theme");
-            document.body.classList.toggle("dark-theme", dark);
-            document.body.classList.remove("light-theme");
-            localStorage.setItem("prismTheme", dark ? "dark" : "light");
-            const button = document.getElementById("themeToggle");
-            if (button) button.textContent = dark ? "☀️ Light" : "🌙 Dark";
+            applyTheme();
         }
 
         /* ====================================================
@@ -2667,5 +2655,46 @@ overflow-y: auto;
 <script src="/token-balance.js" defer></script>
 
 <script src="/brand-logo.js" defer></script>
+<style id="pinaki-reference-exact">
+/* ===== Exact reference layout: Pinaki Ethos homepage ===== */
+:root{color-scheme:light!important;--ref-bg:#F7F7F5;--ref-ink:#17243A;--ref-blue:#2865D8;--ref-muted:#626B78;--ref-border:#E2E5E9}
+html,body,body.light-theme,body.dark-theme{background:var(--ref-bg)!important;background-image:none!important;color:var(--ref-ink)!important;color-scheme:light!important}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
+.creator-ribbon{min-height:40px!important;padding:9px 14px!important;gap:10px!important;background:#17243A!important;color:#fff!important;border:0!important;border-radius:0!important;font-size:12px!important;font-weight:750!important;letter-spacing:.02em!important;text-transform:none!important}
+.creator-ribbon strong,.creator-ribbon-star{color:#fff!important}
+nav,.light-theme nav{position:relative!important;top:auto!important;min-height:88px!important;padding:0 clamp(22px,5.4vw,84px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:26px!important;background:#fff!important;color:var(--ref-ink)!important;border:0!important;border-bottom:1px solid var(--ref-border)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.logo{display:flex!important;align-items:center!important;gap:10px!important;color:var(--ref-ink)!important;font-size:20px!important;font-weight:800!important;letter-spacing:-.04em!important;white-space:nowrap!important}
+.logo-orb{width:36px!important;height:36px!important;flex:0 0 36px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2865D8!important;color:#fff!important;box-shadow:none!important}
+.nav-links{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(13px,2vw,28px)!important;flex-wrap:wrap!important}
+.nav-links a{color:#596373!important;font-size:14px!important;font-weight:550!important;opacity:1!important;white-space:nowrap!important}
+.nav-links a:hover{color:var(--ref-blue)!important}
+.nav-links .login-btn{padding:12px 18px!important;border:1px solid #CBD2DC!important;border-radius:7px!important;background:#fff!important;color:var(--ref-ink)!important;font-weight:650!important}
+.hero{min-height:640px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:100px 24px 92px!important;text-align:center!important;background:var(--ref-bg)!important;color:var(--ref-ink)!important;border:0!important;box-shadow:none!important}
+.hero:before{display:none!important}
+.hero-content{width:min(100%,1040px)!important;max-width:1040px!important;margin:0 auto!important;position:relative!important}
+.eyebrow{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0 auto 28px!important;padding:10px 15px!important;border:1px solid #E0E4E9!important;border-radius:7px!important;background:#fff!important;color:#43536B!important;font-size:12px!important;font-weight:800!important;letter-spacing:.11em!important;text-transform:uppercase!important}
+.hero h1{max-width:1050px!important;margin:0 auto!important;color:var(--ref-ink)!important;font-size:clamp(54px,7.4vw,100px)!important;line-height:1.04!important;letter-spacing:-.065em!important;font-weight:820!important;text-wrap:balance!important}
+.hero h1 .gradient-text{color:var(--ref-blue)!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;-webkit-text-fill-color:var(--ref-blue)!important}
+.hero p{max-width:760px!important;margin:30px auto 0!important;color:var(--ref-muted)!important;font-size:18px!important;line-height:1.72!important;opacity:1!important}
+.pe-hero-proof{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;flex-wrap:wrap!important;margin-top:27px!important}
+.pe-hero-proof span{padding:9px 14px!important;border:1px solid #E2E5E9!important;border-radius:7px!important;background:#fff!important;color:#626B78!important;font-size:12px!important;font-weight:650!important}
+.hero-buttons{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;flex-wrap:wrap!important;margin-top:34px!important}
+.primary-btn,.secondary-btn{min-height:48px!important;padding:14px 22px!important;border-radius:7px!important;font-size:14px!important;font-weight:750!important;box-shadow:none!important;transform:none!important}
+.primary-btn{color:#fff!important;background:#2865D8!important;border:1px solid #2865D8!important}
+.secondary-btn{color:var(--ref-ink)!important;background:#fff!important;border:1px solid #D5DAE1!important}
+.pe-intro-section,.pe-workflow-section,.pe-difference-section,.pe-audience-section,.pe-campaign-feature{color:var(--ref-ink)!important}
+.pe-intro-section,.pe-difference-section{background:#fff!important}
+.pe-section-kicker{color:#52647D!important;letter-spacing:.12em!important}
+.pe-intro-section h2,.pe-workflow-section h2,.pe-difference-section h2,.pe-audience-section h2,.pe-campaign-feature h2{color:var(--ref-ink)!important;letter-spacing:-.045em!important}
+.pe-intro-section p,.pe-workflow-section p,.pe-difference-section p,.pe-audience-section p,.pe-campaign-feature p{color:var(--ref-muted)!important}
+.pe-capability-card,.pe-workflow-card,.pe-difference-grid article,.pe-audience-panel,.pe-campaign-preview{background:#fff!important;border:1px solid var(--ref-border)!important;border-radius:9px!important;box-shadow:none!important}
+.pe-capability-card h3,.pe-workflow-card h3,.pe-difference-grid h3{color:var(--ref-ink)!important}
+.pe-capability-card p,.pe-workflow-card p,.pe-difference-grid p{color:var(--ref-muted)!important}
+#prismWelcomePopup,.welcome-overlay{display:none!important}
+#themeToggle,.theme-btn,[data-theme-toggle]{display:none!important}
+@media(max-width:850px){nav{padding:16px 22px!important;min-height:auto!important;align-items:flex-start!important;flex-direction:column!important;gap:15px!important}.nav-links{justify-content:flex-start!important;gap:12px 18px!important}.hero{min-height:560px!important;padding:82px 22px 70px!important}.hero h1{font-size:clamp(45px,9vw,70px)!important;letter-spacing:-.055em!important}.hero p{font-size:16px!important}}
+@media(max-width:520px){.creator-ribbon{font-size:10px!important;gap:5px!important;flex-wrap:wrap!important}.nav-links{gap:10px 14px!important}.nav-links a{font-size:12px!important}.hero h1{font-size:44px!important}.hero p{font-size:15px!important}}
+</style>
+<script>document.documentElement.style.colorScheme="light";try{localStorage.setItem("prismTheme","light")}catch(e){};document.addEventListener("DOMContentLoaded",()=>{document.body.classList.add("light-theme");document.body.classList.remove("dark-theme");const t=document.getElementById("themeToggle");if(t)t.remove();});</script>
 </body>
 </html>
