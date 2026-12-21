@@ -1,24 +1,36 @@
 (function(){
- const src="/favicon.svg";
- const theme=document.createElement("link");
- theme.rel="stylesheet";
- theme.href="/luxury-theme.css";
- theme.dataset.pinakiLuxuryTheme="1";
- document.head.appendChild(theme);
- const css=document.createElement("style");
- css.textContent=".pe-brand-logo{width:34px;height:34px;flex:0 0 34px;display:inline-block;object-fit:contain;vertical-align:middle;border-radius:5px}.pe-brand-logo.pe-large{width:40px;height:40px;flex-basis:40px}.pe-logo-slot{display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden}";
+ const css=document.createElement("link");
+ css.rel="stylesheet";css.href="/luxury-theme.css";css.dataset.pinakiReferenceUi="1";
  document.head.appendChild(css);
- function logo(slot,large){
-  if(!slot||slot.dataset.peLogoReady==="1")return;
-  slot.dataset.peLogoReady="1";slot.classList.add("pe-logo-slot");
-  const img=document.createElement("img");img.src=src;img.alt="Pinaki Ethos";img.className="pe-brand-logo"+(large?" pe-large":"");
-  slot.replaceChildren(img);
+ function enforce(){
+  document.documentElement.style.colorScheme="light";
+  if(document.body){document.body.classList.add("light-theme");document.body.classList.remove("dark-theme","dark");}
+  try{localStorage.setItem("prismTheme","light");localStorage.setItem("theme","light");}catch(_){}
+  document.querySelectorAll("#themeToggle,#themeButton,#themeBtn,.theme-btn,.theme-toggle,button.theme,[data-theme-toggle],button[onclick*='toggleTheme'],button[onclick*='Theme']").forEach(el=>el.remove());
+  document.querySelectorAll("button,a").forEach(el=>{
+   const label=(el.getAttribute("aria-label")||el.textContent||"").trim();
+   if(/^(light|dark)(\\s+mode)?$|^(🌙|☀️)$|^(switch to )?(light|dark) theme$/i.test(label))el.remove();
+  });
  }
- document.querySelectorAll(".mark,.logo-orb,.assistant-orb,.ai-orb,.brand-mark,.brand-icon,.logo-icon").forEach(el=>logo(el,el.classList.contains("logo-orb")));
- document.querySelectorAll("header .brand,header .logo,nav .brand,nav .logo,.top .brand").forEach(el=>{
-  if(el.querySelector(".pe-brand-logo"))return;
-  const existing=el.querySelector(".mark,.logo-orb,.brand-mark,.brand-icon,.logo-icon");
-  if(existing){logo(existing,true);return;}
-  const img=document.createElement("img");img.src=src;img.alt="";img.className="pe-brand-logo pe-large";el.insertBefore(img,el.firstChild);
- });
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enforce,{once:true});else enforce();
+ const observer=new MutationObserver(enforce);observer.observe(document.documentElement,{childList:true,subtree:true});
+ const ribbonText="Founder: Tanmay Satpute  ✦  Co-founder: Prajwal Ghosh  ✦  An initiative by Pinaki";
+ function addRibbon(){
+  if(!document.body||document.querySelector(".creator-ribbon,.founder-ribbon,.top-ribbon,.announcement-bar"))return;
+  if(!document.querySelector("nav,.navbar,.topbar,header"))return;
+  const bar=document.createElement("div");bar.className="creator-ribbon";bar.textContent=ribbonText;
+  const nav=document.querySelector("nav,.navbar,.topbar,header");
+  nav.parentNode.insertBefore(bar,nav);
+ }
+ function brandLogos(){
+  const src="/favicon.svg";
+  document.querySelectorAll(".mark,.logo-orb,.assistant-orb,.ai-orb,.brand-mark,.brand-icon,.logo-icon").forEach(slot=>{
+   if(slot.dataset.peLogoReady==="1")return;slot.dataset.peLogoReady="1";
+   const img=document.createElement("img");img.src=src;img.alt="";img.width=34;img.height=34;
+   img.style.cssText="width:34px;height:34px;object-fit:contain;border-radius:8px";
+   slot.replaceChildren(img);
+  });
+ }
+ function ready(){enforce();addRibbon();brandLogos();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
 })();
