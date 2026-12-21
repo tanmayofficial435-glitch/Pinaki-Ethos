@@ -1,0 +1,170 @@
+/* Pinaki Ethos — Quiet Luxury design system
+   Palette: Obsidian Navy, Champagne Gold, Porcelain and Ivory.
+   Flat surfaces, restrained accents, clear hierarchy. */
+:root{
+  --pe-navy:#111C2E;
+  --pe-navy-2:#192941;
+  --pe-blue:#293F5B;
+  --pe-gold:#C6A875;
+  --pe-gold-deep:#A98755;
+  --pe-ivory:#EFE9DE;
+  --pe-porcelain:#F8F7F3;
+  --pe-stone:#DCD2C1;
+  --pe-ink:#252B33;
+  --pe-muted:#68717B;
+  --pe-border:#E5E0D7;
+  --pe-white:#FFFFFF;
+}
+html{background:var(--pe-porcelain)!important}
+body,body.light-theme{
+  color:var(--pe-ink)!important;
+  background:var(--pe-porcelain)!important;
+  background-image:none!important;
+}
+a{color:inherit}
+.creator-ribbon{
+  color:var(--pe-ivory)!important;
+  background:var(--pe-navy)!important;
+  border-bottom:1px solid rgba(198,168,117,.55)!important;
+  letter-spacing:.12em!important;
+  text-transform:uppercase!important;
+  font-size:11px!important;
+}
+.creator-ribbon strong,.creator-ribbon-star{color:var(--pe-gold)!important}
+nav,.light-theme nav{
+  color:var(--pe-ivory)!important;
+  background:var(--pe-navy)!important;
+  border-bottom:1px solid rgba(198,168,117,.34)!important;
+  box-shadow:0 3px 14px rgba(17,28,46,.08)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+nav a,.light-theme nav a{color:var(--pe-ivory)!important}
+nav .logo{letter-spacing:.025em!important;font-weight:750!important}
+.logo-orb{
+  background:var(--pe-gold)!important;
+  box-shadow:none!important;
+  border-radius:5px!important;
+}
+.nav-links a{opacity:.84!important}
+.nav-links a:hover{color:var(--pe-gold)!important;opacity:1!important}
+.login-btn,.theme-btn,.light-theme .theme-btn{
+  color:var(--pe-ivory)!important;
+  background:transparent!important;
+  border:1px solid rgba(198,168,117,.55)!important;
+  border-radius:5px!important;
+  box-shadow:none!important;
+}
+.hero{
+  position:relative!important;
+  color:var(--pe-ivory)!important;
+  background:var(--pe-navy)!important;
+  background-image:none!important;
+  min-height:610px!important;
+  border-bottom:1px solid rgba(198,168,117,.25)!important;
+}
+.hero:before{
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.025),transparent 58%)!important;
+}
+.hero-content{position:relative;z-index:1}
+.eyebrow{
+  color:var(--pe-gold)!important;
+  background:transparent!important;
+  border:1px solid rgba(198,168,117,.45)!important;
+  border-radius:3px!important;
+  letter-spacing:.12em!important;
+  text-transform:uppercase!important;
+  font-size:11px!important;
+}
+.hero h1,.section-heading h2,.about-section h2{
+  color:var(--pe-ivory)!important;
+  font-weight:650!important;
+  letter-spacing:-.035em!important;
+}
+.gradient-text,.welcome-gradient{
+  color:var(--pe-gold)!important;
+  background:none!important;
+  -webkit-text-fill-color:var(--pe-gold)!important;
+}
+.hero p{color:#D7D9DC!important;opacity:.9!important}
+.primary-btn,.secondary-btn{
+  border-radius:5px!important;
+  box-shadow:none!important;
+  transform:none!important;
+  font-weight:650!important;
+  letter-spacing:.015em!important;
+}
+.primary-btn{
+  color:var(--pe-navy)!important;
+  background:var(--pe-gold)!important;
+  border:1px solid var(--pe-gold)!important;
+}
+.primary-btn:hover{background:#D3B987!important;border-color:#D3B987!important}
+.secondary-btn{
+  color:var(--pe-ivory)!important;
+  background:transparent!important;
+  border:1px solid rgba(239,233,222,.42)!important;
+}
+.secondary-btn:hover{border-color:var(--pe-gold)!important;color:var(--pe-gold)!important}
+.tools-section,.about-section{color:var(--pe-ink)!important}
+.section-heading h2,.about-section h2{color:var(--pe-navy)!important}
+.section-heading p,.about-section p{color:var(--pe-muted)!important;opacity:1!important}
+.tools-grid{gap:16px!important}
+.tool-card,.light-theme .tool-card{
+  color:var(--pe-ink)!important;
+  background:var(--pe-white)!important;
+  border:1px solid var(--pe-border)!important;
+  border-radius:7px!important;
+  box-shadow:0 2px 8px rgba(17,28,46,.035)!important;
+}
+.tool-card:hover{
+  border-color:var(--pe-gold)!important;
+  transform:translateY(-2px)!important;
+  box-shadow:0 8px 22px rgba(17,28,46,.07)!important;
+}
+.tool-icon{
+  color:var(--pe-gold-deep)!important;
+  background:var(--pe-ivory)!important;
+  border:1px solid #E4D7BF!important;
+  border-radius:5px!important;
+  box-shadow:none!important;
+}
+.tool-card h3{color:var(--pe-navy)!important;font-weight:650!important}
+.tool-card p{color:var(--pe-muted)!important;opacity:1!important}
+.tool-arrow{color:var(--pe-gold-deep)!important}
+footer,.light-theme footer{
+  color:var(--pe-muted)!important;
+  background:var(--pe-porcelain)!important;
+  border-top:1px solid var(--pe-border)!important;
+  opacity:1!important;
+}
+.ownership-credit strong{color:var(--pe-gold-deep)!important}
+.welcome-overlay{background:rgba(17,28,46,.78)!important;backdrop-filter:blur(5px)!important}
+.welcome-popup{
+  color:var(--pe-ink)!important;
+  background:var(--pe-porcelain)!important;
+  border:1px solid var(--pe-stone)!important;
+  border-radius:8px!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.22)!important;
+}
+.welcome-popup:before,.welcome-popup:after{display:none!important}
+.welcome-badge{
+  color:var(--pe-gold-deep)!important;
+  background:var(--pe-ivory)!important;
+  border:1px solid var(--pe-stone)!important;
+  border-radius:3px!important;
+  letter-spacing:.08em!important;
+}
+.welcome-popup h2{color:var(--pe-navy)!important;font-weight:650!important}
+.welcome-popup p{color:var(--pe-muted)!important}
+.welcome-close{border-radius:4px!important;background:#EAE5DB!important;color:var(--pe-navy)!important}
+button,input,select,textarea{accent-color:var(--pe-gold-deep)}
+button{box-shadow:none}
+::selection{background:rgba(198,168,117,.28);color:var(--pe-navy)}
+@media(max-width:700px){
+  .hero{min-height:540px!important;padding:78px 22px 65px!important}
+  .hero h1{letter-spacing:-.045em!important}
+  .tools-grid{grid-template-columns:1fr!important}
+  nav{padding:14px 5%!important}
+}
