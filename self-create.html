@@ -216,7 +216,8 @@ function exportProject(){saveEditorProject();const payload={app:'Pinaki Ethos',f
 function deleteSelectedElement(){const selected=stage.querySelector('.element.selected');if(!selected)return false;deleteElement(Number(selected.dataset.i));return true}
 document.addEventListener('keydown',e=>{const tag=(e.target?.tagName||'').toLowerCase(),editing=e.target?.isContentEditable||['input','textarea','select'].includes(tag);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEditorProject(true);return;}if(editing)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction();return;}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction();return;}if((e.key==='Delete'||e.key==='Backspace')&&deleteSelectedElement()){e.preventDefault();return;}if(e.key==='Escape'){closeToolPanel();closePreview();closePublish();}});
 applyTheme();updateAccount();render();startFirstDemo();
-</script></body></html>
+</script><script src="/brand-logo.js" defer></script>
+</body></html>
 
 <style id="pinaki-self-create-final-polish">
 :root{--p:#829779;--c:#b8c8a9;--pink:#c7b99b;--ink:#344438;--muted:#748071;--line:#e2e6dc;--panel:#fffef9;--soft:#f4f3eb;--page:#f7f6ef;--bar:#fbfaf5ee;--button:#fffef9;--stage:#fff}
