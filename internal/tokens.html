@@ -71,4 +71,5 @@ $("link").addEventListener("click",async()=>{const ownerId=$("owner").value,memb
 $("allocate").addEventListener("click",async()=>{const ownerId=$("allocOwner").value,memberId=$("allocMember").value,amount=Number($("amount").value);if(!ownerId||!memberId||ownerId===memberId||!Number.isSafeInteger(amount)||amount<1){status("Choose valid accounts and a positive whole-token amount.",true);return;}if(!confirm("Transfer "+amount+" tokens from the team owner's balance to this member?"))return;try{const d=await api("allocate",{ownerId,memberId,amount});status("Transfer complete. Owner: "+d.ownerBalance+" tokens. Member: "+d.memberBalance+" tokens.");$("amount").value="";}catch(e){status(e.message,true);}});
 load();
 setInterval(load,60000);
-</script></body></html>
+</script><script src="/brand-logo.js" defer></script>
+</body></html>
