@@ -83,6 +83,22 @@ function safeRequest(item, user) {
     createdAt: item.createdAt || null, verifiedAt: item.verifiedAt || null
   };
 }
+async function claimTerminalStatus(requestId, userId, status) {
+  const result = await tokenEngine.supabaseRpc("pe_set_payment_reference_status", {
+    p_request_id: requestId, p_user_id: userId, p_status: status
+  });
+  if (result?.conflict) {
+    const error = new Error("This payment request was already processed with a different decision.");
+    error.status = 409;
+    throw error;
+  }
+  if (result?.notFound || !(result?.updated || result?.alreadyProcessed)) {
+    const error = new Error("The payment-reference registry could not confirm this request. No approval or token credit was completed.");
+    error.status = 503;
+    throw error;
+  }
+  return result;
+}
 module.exports = async function handler(req, res) {
   sendHeaders(res);
   if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return res.status(405).json({ok:false,error:"Method not allowed."}); }
@@ -120,42 +136,58 @@ module.exports = async function handler(req, res) {
     const list = Array.isArray(privateMeta.pinakiEthosPayments) ? privateMeta.pinakiEthosPayments.slice() : [];
     const index = list.findIndex(item => item.id === requestId);
     if (index < 0) return res.status(404).json({ok:false,error:"Payment request not found."});
-    if (list[index].status !== "pending") return res.status(409).json({ok:false,error:"This payment request has already been processed."});
     const item = list[index];
+    const targetStatus = action === "approve" ? "approved" : "rejected";
     const tokens = Number(item.tokens);
     const amount = Number(item.amount);
     if (!PACKS[tokens] || PACKS[tokens] !== amount) return res.status(400).json({ok:false,error:"The stored order amount does not match an available token pack."});
 
+    if (item.status !== "pending" && item.status !== targetStatus) {
+      return res.status(409).json({ok:false,error:"This payment request has already been processed with a different decision."});
+    }
+
     if (action === "approve") {
-      const reference = String(item.reference || "").toLowerCase();
+      const reference = String(item.reference || "").replace(/\s+/g, "").toUpperCase();
       const users = await allUsers();
       const duplicate = users.some(person => {
         const other = person.private_metadata?.pinakiEthosPayments;
         return Array.isArray(other) && other.some(payment =>
           payment.id !== requestId &&
-          String(payment.reference || "").toLowerCase() === reference &&
-          payment.status === "approved"
+          String(payment.reference || "").replace(/\s+/g, "").toUpperCase() === reference
         );
       });
       if (duplicate) return res.status(409).json({ok:false,error:"This transaction reference has already been approved for another order."});
+
+      // Claim the terminal state only after legacy duplicate checks pass.
+      // This conditional database transition serializes approve vs reject.
+      await claimTerminalStatus(requestId, userId, targetStatus);
+
+      // The purchase RPC must itself be idempotent by request ID. If the
+      // following Clerk write fails, retrying this action reuses that ID.
       await tokenEngine.ensureTokenAccount(userId,privateMeta);
       const credit = await tokenEngine.supabaseRpc("pe_credit_purchase", {
         p_user_id:userId,p_tokens:tokens,p_request_id:requestId,
         p_description:"Verified UPI token pack · "+amount+" INR"
       });
       const balance = Number(credit?.balance);
-      if (!Number.isSafeInteger(balance) || balance < 0) return res.status(503).json({ok:false,error:"Token credit could not be confirmed. Refresh before retrying."});
-      list[index] = Object.assign({},item,{status:"approved",verifiedAt:item.verifiedAt||new Date().toISOString(),verifiedBy:"management_console"});
-      const legacyLedger = Array.isArray(privateMeta.pinakiEthosTokenLedger) ? privateMeta.pinakiEthosTokenLedger.slice(-49) : [];
-      if (!legacyLedger.some(row=>row.orderId===requestId)) legacyLedger.push({orderId:requestId,tokens,amount,reference:String(item.reference || ""),creditedAt:new Date().toISOString()});
-      await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list,pinakiEthosTokenBalance:balance,pinakiEthosTokenLedger:legacyLedger})}});
-      return res.status(200).json({ok:true,message:tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate)});
+      if (!Number.isSafeInteger(balance) || balance < 0) return res.status(503).json({ok:false,error:"Token credit could not be confirmed. Retry the same approval to reconcile; do not create another payment request."});
+      if (item.status === "pending") {
+        list[index] = Object.assign({},item,{status:"approved",verifiedAt:new Date().toISOString(),verifiedBy:"management_console"});
+        const legacyLedger = Array.isArray(privateMeta.pinakiEthosTokenLedger) ? privateMeta.pinakiEthosTokenLedger.slice(-49) : [];
+        if (!legacyLedger.some(row=>row.orderId===requestId)) legacyLedger.push({orderId:requestId,tokens,amount,reference:String(item.reference || ""),creditedAt:new Date().toISOString()});
+        await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list,pinakiEthosTokenBalance:balance,pinakiEthosTokenLedger:legacyLedger})}});
+      }
+      return res.status(200).json({ok:true,message:item.status === "approved" ? "Approval already recorded. Registry and token credit were reconciled." : tokens.toLocaleString("en-IN")+" tokens credited to "+(emailOf(user)||"the member")+".",balance,duplicateCredit:Boolean(credit.duplicate),referenceRegistrySynced:true,alreadyProcessed:item.status === targetStatus});
     }
-    list[index] = Object.assign({},item,{status:"rejected",rejectedAt:new Date().toISOString(),rejectedBy:"management_console"});
-    await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list})}});
-    return res.status(200).json({ok:true,message:"Payment request rejected. No tokens were credited."});
+
+    await claimTerminalStatus(requestId, userId, targetStatus);
+    if (item.status === "pending") {
+      list[index] = Object.assign({},item,{status:"rejected",rejectedAt:new Date().toISOString(),rejectedBy:"management_console"});
+      await clerk("/users/" + encodeURIComponent(userId) + "/metadata",{method:"PATCH",body:{private_metadata:Object.assign({},privateMeta,{pinakiEthosPayments:list})}});
+    }
+    return res.status(200).json({ok:true,message:item.status === "rejected" ? "Rejection already recorded. Registry was reconciled; no tokens were credited." : "Payment request rejected. No tokens were credited.",referenceRegistrySynced:true,alreadyProcessed:item.status === targetStatus});
   } catch (error) {
     const status = Number(error.status) || 500;
-    return res.status(status >= 400 && status < 600 ? status : 500).json({ok:false,error:status === 500 ? "The payment management service could not complete the request. Check Clerk configuration." : String(error.message || "Request failed.").slice(0,240)});
+    return res.status(status >= 400 && status < 600 ? status : 500).json({ok:false,error:status === 500 ? "The payment management service could not complete the request. Retry the same decision after checking service status." : String(error.message || "Request failed.").slice(0,240)});
   }
 };

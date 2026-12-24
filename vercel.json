@@ -20,6 +20,9 @@
     },
     "api/token-account.js": {
       "maxDuration": 20
+    },
+    "api/payment-intents.js": {
+      "maxDuration": 15
     }
   },
   "rewrites": [
