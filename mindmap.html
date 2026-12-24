@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F7F5">
+  <title>AI Mind Map | Pinaki Ethos</title>
+  <meta name="description" content="Organise ideas into a clear mind map with Pinaki Ethos.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/luxury-theme.css">
+  <script defer src="/brand-logo.js"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#F7F7F5;color:#17243A;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .creator-ribbon{padding:9px 16px;text-align:center;background:#17243A;color:#fff;font-size:12px;letter-spacing:.2px}.creator-ribbon strong{color:#fff}
+    .site-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px max(24px,calc((100vw - 1180px)/2));background:#fff;border-bottom:1px solid #E2E5E9}
+    .brand{display:flex;align-items:center;gap:10px;color:#17243A;font-size:19px;font-weight:800;text-decoration:none}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#2865D8;color:#fff}
+    .nav-links{display:flex;align-items:center;gap:24px}.nav-links a{color:#596373;text-decoration:none;font-size:13px;font-weight:650}.nav-links a:hover{color:#2865D8}
+    main{max-width:1180px;margin:0 auto;padding:54px 24px 90px}.eyebrow{color:#2865D8;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .page-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.page-heading h1{margin:12px 0 10px;font-size:clamp(34px,5vw,54px);letter-spacing:-.045em;color:#17243A}.page-heading p{margin:0;max-width:650px;color:#626B78;line-height:1.7;font-size:15px}
+    .workspace{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.panel,.canvas-panel{background:#fff;border:1px solid #E2E5E9;border-radius:12px;box-shadow:0 8px 28px rgba(23,36,58,.035)}
+    .panel{padding:22px}.panel h2{font-size:16px;margin:0 0 7px;color:#17243A}.panel .hint{font-size:12px;color:#69717d;line-height:1.6;margin:0 0 20px}
+    label{display:block;font-size:12px;font-weight:750;color:#39465a;margin:16px 0 8px}input,textarea{width:100%;padding:12px 13px;border:1px solid #D5DAE1;border-radius:7px;background:#fff;color:#17243A;font:inherit;font-size:13px;outline:none}input:focus,textarea:focus{border-color:#2865D8;box-shadow:0 0 0 3px rgba(40,101,216,.1)}textarea{min-height:110px;resize:vertical;line-height:1.6}
+    .btn{border:1px solid #D5DAE1;border-radius:7px;padding:10px 14px;background:#fff;color:#17243A;font-size:12px;font-weight:750;cursor:pointer}.btn-primary{background:#2865D8;border-color:#2865D8;color:#fff}.btn:hover{filter:brightness(.97)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.helper{font-size:11px;color:#69717d;line-height:1.6;margin:14px 0 0}
+    .canvas-panel{min-height:520px;overflow:hidden}.canvas-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #E2E5E9}.canvas-top strong{font-size:13px;color:#17243A}.canvas-top span{font-size:11px;color:#69717d}.map-area{min-height:460px;padding:34px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background-color:#fbfcfd;background-image:radial-gradient(#dfe4eb .8px,transparent .8px);background-size:18px 18px}
+    .root-node{max-width:100%;padding:15px 24px;border-radius:9px;background:#17243A;color:#fff;font-size:14px;font-weight:800;text-align:center;overflow-wrap:anywhere;box-shadow:0 5px 14px rgba(23,36,58,.12)}
+    .branches{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:start}.branch{position:relative;min-height:80px;padding:15px 13px;border:1px solid #d9e1f1;border-radius:9px;background:#fff;color:#26364f;font-size:13px;line-height:1.5;text-align:center;overflow-wrap:anywhere}.branch:before{content:"";display:block;width:1px;height:20px;background:#9aafd8;position:absolute;left:50%;top:-21px}.branch button{display:block;margin:9px auto 0;border:0;background:transparent;color:#8a5360;font-size:11px;cursor:pointer}.empty-state{max-width:390px;text-align:center;color:#69717d;font-size:13px;line-height:1.7}.empty-state b{display:block;color:#17243A;font-size:15px;margin-bottom:7px}
+    footer{text-align:center;padding:25px;border-top:1px solid #E2E5E9;color:#69717d;background:#fff;font-size:11px}
+    @media(max-width:760px){.site-nav{padding:13px 18px}.nav-links{gap:12px}.nav-links a:not(:first-child){display:none}main{padding:36px 16px 65px}.page-heading{display:block}.workspace{grid-template-columns:1fr}.canvas-panel{min-height:400px}.map-area{min-height:340px;padding:28px 15px}}
+  </style>
+</head>
+<body>
+  <div class="creator-ribbon">Founder: <strong>Tanmay Satpute</strong>　✦　Co-founder: <strong>Prajwal Ghosh</strong>　✦　An initiative by <strong>Pinaki</strong></div>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="/index.html"><span class="brand-mark">✦</span><span>Pinaki Ethos</span></a>
+    <div class="nav-links"><a href="/index.html">Home</a><a href="/features.html">Features</a><a href="/campaign-studio.html">Campaign Studio</a><a href="/creator-toolkit.html">Creator Toolkit</a><a href="/pricing.html">Pricing</a><a href="/login.html">Sign In</a></div>
+  </nav>
+  <main>
+    <header class="page-heading"><div><div class="eyebrow">Ideas · Structure · Clarity</div><h1>AI Mind Map</h1><p>Bring your thoughts together. Add a central idea, build branches and organise your plan in a clean visual workspace.</p></div></header>
+    <section class="workspace" aria-label="Mind map workspace">
+      <aside class="panel">
+        <h2>Build your mind map</h2><p class="hint">Start with one central topic, then add related ideas as branches.</p>
+        <label for="topic">Central idea</label><input id="topic" maxlength="100" placeholder="e.g. My science exhibition project">
+        <label for="branchInput">Add branches</label><textarea id="branchInput" placeholder="One idea per line&#10;Research&#10;Materials&#10;Prototype&#10;Presentation"></textarea>
+        <div class="actions"><button class="btn btn-primary" id="addBranches" type="button">＋ Add branches</button><button class="btn" id="setTopic" type="button">Update topic</button></div>
+        <div class="actions"><button class="btn" id="downloadMap" type="button">Export as .txt</button><button class="btn" id="clearMap" type="button">Clear map</button></div>
+        <p class="helper">Your map is created in this page. Export it as a text file to keep a copy.</p>
+      </aside>
+      <section class="canvas-panel" aria-label="Mind map canvas">
+        <div class="canvas-top"><strong>Your idea map</strong><span id="branchCount">0 branches</span></div>
+        <div class="map-area" id="mapArea"><div class="empty-state"><b>Your mind map starts here</b>Enter a central idea and add branches to see your map take shape.</div></div>
+      </section>
+    </section>
+  </main>
+  <footer>Pinaki Ethos · One idea. An entire creative world.</footer>
+  <script>
+    (() => {
+      const topic=document.getElementById('topic'), input=document.getElementById('branchInput'), area=document.getElementById('mapArea'), count=document.getElementById('branchCount');
+      let root='', branches=[];
+      function render(){
+        count.textContent=branches.length+' '+(branches.length===1?'branch':'branches');
+        area.replaceChildren();
+        if(!root&&!branches.length){const empty=document.createElement('div');empty.className='empty-state';const title=document.createElement('b');title.textContent='Your mind map starts here';empty.append(title,document.createTextNode('Enter a central idea and add branches to see your map take shape.'));area.append(empty);return;}
+        if(root){const node=document.createElement('div');node.className='root-node';node.textContent=root;area.append(node);}
+        if(branches.length){const list=document.createElement('div');list.className='branches';branches.forEach((value,index)=>{const item=document.createElement('div');item.className='branch';const text=document.createElement('div');text.textContent=value;const remove=document.createElement('button');remove.type='button';remove.textContent='Remove branch';remove.setAttribute('aria-label','Remove '+value);remove.addEventListener('click',()=>{branches.splice(index,1);render();});item.append(text,remove);list.append(item);});area.append(list);}
+      }
+      document.getElementById('setTopic').addEventListener('click',()=>{root=topic.value.trim();render();});
+      document.getElementById('addBranches').addEventListener('click',()=>{root=topic.value.trim();const additions=input.value.split(/\n/).map(v=>v.trim()).filter(Boolean);branches.push(...additions);input.value='';render();});
+      document.getElementById('clearMap').addEventListener('click',()=>{root='';branches=[];topic.value='';input.value='';render();});
+      document.getElementById('downloadMap').addEventListener('click',()=>{const content=[root||'Mind map',...branches.map(v=>'• '+v)].join('\n');const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='pinaki-mind-map.txt';link.click();URL.revokeObjectURL(url);});
+      render();
+    })();
+  </script>
+</body>
+</html>
