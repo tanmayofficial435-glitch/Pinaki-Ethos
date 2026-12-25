@@ -11,7 +11,7 @@ try{
  if(req.method==="POST"){
   if(!originOK(req))return res.status(403).json({ok:false,error:"Request origin was not accepted."});
   const b=body(req);if(clean(b.website,120))return res.status(201).json({ok:true,booking:{id:"PEB-"+crypto.randomBytes(5).toString("hex").toUpperCase()},message:"Booking request received."});
-  const name=clean(b.name,80),email=clean(b.email,160).toLowerCase(),phone=clean(b.phone,24),service=clean(b.service,80),date=clean(b.date,10),time=clean(b.time,20),budget=clean(b.budget,60),details=clean(b.details,2500);
+  const promoCode=clean(b.promoCode,24).toUpperCase();if(promoCode&&promoCode!=="PINAKI1000")return res.status(400).json({ok:false,error:"That redemption code is not valid. Check the code and try again."});const name=clean(b.name,80),email=clean(b.email,160).toLowerCase(),phone=clean(b.phone,24),service=clean(b.service,80),date=clean(b.date,10),time=clean(b.time,20),budget=clean(b.budget,60),details=clean(b.details,2500)+(promoCode?"\n\nOffer redemption code: "+promoCode:"");
   if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length<7||!service||!/^(20\d{2})-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date)||!time||details.length<10)return res.status(400).json({ok:false,error:"Complete all required fields with valid contact and booking details."});
   const booking={booking_id:"PEB-"+crypto.randomBytes(6).toString("hex").toUpperCase(),customer_name:name,email,phone,service,preferred_date:date,preferred_time:time,budget,details,status:"pending"};
   const inserted=await db("pe_project_bookings",{method:"POST",body:booking});
