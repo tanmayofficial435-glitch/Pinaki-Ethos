@@ -12,6 +12,9 @@
     "api/payment-requests.js": {
       "maxDuration": 30
     },
+    "api/project-bookings.js": {
+      "maxDuration": 15
+    },
     "api/admin-payments.js": {
       "maxDuration": 30
     },
@@ -42,6 +45,10 @@
     {
       "source": "/management/payments",
       "destination": "/internal/payments.html"
+    },
+    {
+      "source": "/management/bookings",
+      "destination": "/internal/bookings.html"
     },
     {
       "source": "/management/members",
@@ -98,6 +105,14 @@
           "key": "Referrer-Policy",
           "value": "no-referrer"
         }
+      ]
+    },
+    {
+      "source": "/management/bookings",
+      "headers": [
+        {"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"},
+        {"key":"Cache-Control","value":"no-store, max-age=0"},
+        {"key":"Referrer-Policy","value":"no-referrer"}
       ]
     },
     {
