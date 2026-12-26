@@ -162,3 +162,20 @@ revoke all on function public.pe_ensure_token_account(text, bigint, timestamptz)
   from public, anon, authenticated;
 grant execute on function public.pe_ensure_token_account(text, bigint, timestamptz)
   to service_role;
+
+-- Keep the underlying tables private; application access goes through the
+-- server-side service role and SECURITY DEFINER RPCs only.
+alter table public.pe_token_accounts enable row level security;
+alter table public.pe_token_ledger enable row level security;
+alter table public.pe_token_feature_costs enable row level security;
+alter table public.pe_token_settings enable row level security;
+
+revoke all on table public.pe_token_accounts from anon, authenticated;
+revoke all on table public.pe_token_ledger from anon, authenticated;
+revoke all on table public.pe_token_feature_costs from anon, authenticated;
+revoke all on table public.pe_token_settings from anon, authenticated;
+
+grant select, insert, update, delete on table public.pe_token_accounts to service_role;
+grant select, insert, update, delete on table public.pe_token_ledger to service_role;
+grant select, insert, update, delete on table public.pe_token_feature_costs to service_role;
+grant select, insert, update, delete on table public.pe_token_settings to service_role;
