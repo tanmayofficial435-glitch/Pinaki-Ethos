@@ -91,8 +91,8 @@ module.exports=async function(req,res){
     engine.clerk("/users/"+encodeURIComponent(memberId))
    ]);
    await Promise.all([
-    engine.ensureTokenAccount(ownerId,owner.private_metadata||{}),
-    engine.ensureTokenAccount(memberId,member.private_metadata||{})
+    engine.ensureTokenAccount(ownerId,owner.private_metadata||{},owner.created_at),
+    engine.ensureTokenAccount(memberId,member.private_metadata||{},member.created_at)
    ]);
    const allocationId=crypto.randomBytes(18).toString("hex");
    const result=await engine.allocateTeamTokens(ownerId,memberId,amount,allocationId);
