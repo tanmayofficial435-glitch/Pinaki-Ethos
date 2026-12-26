@@ -222,8 +222,8 @@ async function ensureTokenAccount(userId, metadata, userCreatedAt) {
   return Number(result?.balance) || 0;
 }
 
-async function getTokenAccount(userId, metadata) {
-  await ensureTokenAccount(userId, metadata);
+async function getTokenAccount(userId, metadata, userCreatedAt) {
+  await ensureTokenAccount(userId, metadata, userCreatedAt);
   const [account, costs] = await Promise.all([
     supabaseRpc("pe_get_token_account", { p_user_id: userId }),
     featureCosts()
