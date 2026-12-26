@@ -213,10 +213,11 @@ async function listTokenAccounts() {
 async function listTokenActivity() {
   return supabaseRows("pe_token_ledger","select=id,user_id,delta,balance_after,reason,feature,reference_id,description,created_at&order=created_at.desc&limit=5000");
 }
-async function ensureTokenAccount(userId, metadata) {
+async function ensureTokenAccount(userId, metadata, userCreatedAt) {
   const result = await supabaseRpc("pe_ensure_token_account", {
     p_user_id: userId,
-    p_initial_balance: getBalance(metadata || {})
+    p_initial_balance: getBalance(metadata || {}),
+    p_user_created_at: userCreatedAt || null
   });
   return Number(result?.balance) || 0;
 }
@@ -236,11 +237,11 @@ async function getTokenAccount(userId, metadata) {
   };
 }
 
-async function reserveTokens(userId, feature, operationId, metadata) {
+async function reserveTokens(userId, feature, operationId, metadata, userCreatedAt) {
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(String(operationId || ""))) {
     throw tokenError("A valid token operation ID is required. Please retry.", 400);
   }
-  await ensureTokenAccount(userId, metadata || {});
+  await ensureTokenAccount(userId, metadata || {}, userCreatedAt);
   const result = await supabaseRpc("pe_reserve_tokens", {
     p_user_id: userId, p_feature: feature, p_operation_id: operationId
   });
