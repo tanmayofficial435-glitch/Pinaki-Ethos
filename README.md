@@ -1,6 +1,6 @@
 # Pinaki Ethos
 
-**An AI-powered creative design platform under the Pinaki initiative.**
+**An AI-powered creative design platform under Pinaki & Co.**
 
 Website: https://pinaki-ethos.vercel.app
 
@@ -18,7 +18,7 @@ Pinaki Ethos aims to make creative design more accessible through AI-powered too
 ## Project Information
 
 - **Project:** Pinaki Ethos
-- **Initiative:** Pinaki
+- **Parent initiative:** Pinaki & Co.
 - **Website:** https://pinaki-ethos.vercel.app
 - **Repository:** https://github.com/tanmayofficial435-glitch/Pinaki-Ethos
 
@@ -28,4 +28,4 @@ This README identifies the project's founding team and provides a public record 
 
 ---
 
-**Built by the Pinaki founding team.**
+**A Pinaki & Co. initiative.**
