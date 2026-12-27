@@ -120,7 +120,7 @@ module.exports = async function handler(req, res) {
     const user = await clerk("/users/" + encodeURIComponent(userId));
     const privateMeta = user.private_metadata || {};
     const requests = Array.isArray(privateMeta.pinakiEthosPayments) ? privateMeta.pinakiEthosPayments : [];
-    const account = await tokenEngine.getTokenAccount(userId, privateMeta);
+    const account = await tokenEngine.getTokenAccount(userId, privateMeta, user.created_at);
     const balance = account.balance;
 
     if (req.method === "GET") {

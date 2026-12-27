@@ -56,7 +56,7 @@ module.exports=async function(req,res){
     const u=userMap.get(x.user_id);
     return {id:x.id,userId:x.user_id,name:u?.name||"Former/unknown member",email:u?.email||"",delta:Number(x.delta),amount:Math.abs(Number(x.delta)||0),balanceBefore:Number(x.balance_after)-Number(x.delta),balanceAfter:Number(x.balance_after),reason:x.reason,feature:x.feature,referenceId:x.reference_id,description:x.description,createdAt:x.created_at};
    });
-   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length,tokenDatabaseReady:dbReady,databaseWarning:dbReady?null:"Member accounts loaded. Token balances and transaction history need the Supabase token migration and credentials."});
+   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length,tokenDatabaseReady:dbReady,databaseWarning:dbReady?null:"Member accounts loaded. Apply cloudflare/migrations/0001_token_ledger.sql to the pinaki_tokens D1 database and configure the Cloudflare D1 API credentials in Vercel."});
   }
   const input=body(req);const action=String(input.action||"");
   if(action==="adjust"){
@@ -66,7 +66,7 @@ module.exports=async function(req,res){
    const primaryEmail=(member.email_addresses||[]).find(e=>e.id===member.primary_email_address_id)?.email_address||(member.email_addresses||[])[0]?.email_address||"";
    const isOwner=(String(process.env.PINAKI_OWNER_USER_ID||"")===userId)||(primaryEmail.trim().toLowerCase()===String(process.env.PINAKI_OWNER_EMAIL||"tanmay.official435@gmail.com").trim().toLowerCase());
    if(isOwner)return res.status(400).json({ok:false,error:"The owner account has unlimited tokens and does not have a deductable balance."});
-   await engine.ensureTokenAccount(userId,member.private_metadata||{});
+   await engine.ensureTokenAccount(userId,member.private_metadata||{},member.created_at);
    const before=await engine.supabaseRpc("pe_get_token_account",{p_user_id:userId});
    const result=await engine.adminAdjustTokens(userId,delta,"admin_adjustment",String(input.description||"Management adjustment").slice(0,160));
    return res.status(200).json({ok:true,message:"Token balance updated.",previousBalance:Number(before?.balance)||0,balance:Number(result.balance)||0,delta});
@@ -91,8 +91,8 @@ module.exports=async function(req,res){
     engine.clerk("/users/"+encodeURIComponent(memberId))
    ]);
    await Promise.all([
-    engine.ensureTokenAccount(ownerId,owner.private_metadata||{}),
-    engine.ensureTokenAccount(memberId,member.private_metadata||{})
+    engine.ensureTokenAccount(ownerId,owner.private_metadata||{},owner.created_at),
+    engine.ensureTokenAccount(memberId,member.private_metadata||{},member.created_at)
    ]);
    const allocationId=crypto.randomBytes(18).toString("hex");
    const result=await engine.allocateTeamTokens(ownerId,memberId,amount,allocationId);

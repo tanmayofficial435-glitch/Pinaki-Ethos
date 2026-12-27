@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
   }
   try {
     const account = await engine.authenticateRequest(req);
-    const data = await engine.getTokenAccount(account.userId, account.privateMeta);
+    const data = await engine.getTokenAccount(account.userId, account.privateMeta, account.user?.created_at);
     return res.status(200).json({ ok: true, currency: "tokens", ...data });
   } catch (error) {
     const status = Number(error.status) || 500;

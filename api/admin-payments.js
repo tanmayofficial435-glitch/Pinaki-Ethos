@@ -138,7 +138,7 @@ module.exports = async function handler(req, res) {
         );
       });
       if (duplicate) return res.status(409).json({ok:false,error:"This transaction reference has already been approved for another order."});
-      await tokenEngine.ensureTokenAccount(userId,privateMeta);
+      await tokenEngine.ensureTokenAccount(userId,privateMeta,user.created_at);
       const credit = await tokenEngine.supabaseRpc("pe_credit_purchase", {
         p_user_id:userId,p_tokens:tokens,p_request_id:requestId,
         p_description:"Verified UPI token pack · "+amount+" INR"
