@@ -173,143 +173,221 @@ function appendEntry(metadata, entry) {
 
 
 
-async function supabaseRpc(name, args) {
-  const url = process.env.SUPABASE_URL || "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!/^https:\/\//.test(url) || !key) throw tokenError("The secure token database is not configured. Contact Pinaki Ethos support.", 503);
-  const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
-    method: "POST",
-    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(args || {}),
-    signal: AbortSignal.timeout(12000)
-  });
-  const raw = await response.text();
-  let data = null;
-  try { data = raw ? JSON.parse(raw) : null; } catch {}
-  if (!response.ok) {
-    const message = data?.message || data?.hint || "Secure token database request failed.";
-    throw tokenError(message, response.status === 404 || response.status === 400 ? 503 : response.status);
+
+async function d1Request(body) {
+  const accountId = process.env.CF_ACCOUNT_ID || "";
+  const databaseId = process.env.CF_D1_DATABASE_ID || "";
+  const apiToken = process.env.CF_API_TOKEN || "";
+  if (!/^[a-f0-9]{32}$/i.test(accountId) || !/^[a-f0-9-]{36}$/i.test(databaseId) || !apiToken) {
+    throw tokenError("Cloudflare D1 is not configured. Add CF_ACCOUNT_ID, CF_D1_DATABASE_ID and CF_API_TOKEN in Vercel.", 503);
   }
-  return data;
+  const response = await fetch(
+    "https://api.cloudflare.com/client/v4/accounts/" + accountId + "/d1/database/" + databaseId + "/query",
+    {
+      method: "POST",
+      headers: { Authorization: "Bearer " + apiToken, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000)
+    }
+  );
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch {}
+  if (!response.ok || data.success === false) {
+    const message = data.errors?.[0]?.message || "Cloudflare D1 request failed.";
+    throw tokenError(message, response.status === 401 || response.status === 403 ? 503 : response.status);
+  }
+  return data.result || [];
 }
-
-
-async function supabaseRows(table, query) {
-  const url = process.env.SUPABASE_URL || "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!/^https:\/\//.test(url) || !key) throw tokenError("The secure token database is not configured.",503);
-  const response = await fetch(url.replace(/\/$/,"") + "/rest/v1/" + table + "?" + query, {
-    headers: { apikey:key, Authorization:"Bearer "+key, Accept:"application/json" },
-    signal: AbortSignal.timeout(12000)
-  });
-  const raw=await response.text(); let data=[];
-  try{data=raw?JSON.parse(raw):[];}catch{}
-  if(!response.ok) throw tokenError(data?.message||"Could not read token records.",response.status);
-  return Array.isArray(data)?data:[];
+async function d1Query(sql, params) {
+  const result = await d1Request({ sql, params: params || [] });
+  return result[0] || { results: [], meta: {} };
 }
+async function d1Batch(batch) {
+  return d1Request({ batch });
+}
+function rows(result) { return Array.isArray(result?.results) ? result.results : []; }
+function changed(result) { return Number(result?.meta?.changes || 0); }
+
 async function listTokenAccounts() {
-  return supabaseRows("pe_token_accounts","select=user_id,balance,updated_at&order=updated_at.desc&limit=10000");
+  const result = await d1Query("SELECT user_id,balance,updated_at FROM pe_token_accounts ORDER BY updated_at DESC LIMIT 10000");
+  return rows(result);
 }
 async function listTokenActivity() {
-  return supabaseRows("pe_token_ledger","select=id,user_id,delta,balance_after,reason,feature,reference_id,description,created_at&order=created_at.desc&limit=5000");
+  const result = await d1Query("SELECT id,user_id,delta,balance_after,reason,feature,reference_id,description,created_at FROM pe_token_ledger ORDER BY created_at DESC LIMIT 5000");
+  return rows(result);
 }
 async function ensureTokenAccount(userId, metadata, userCreatedAt) {
-  const result = await supabaseRpc("pe_ensure_token_account", {
-    p_user_id: userId,
-    p_initial_balance: getBalance(metadata || {}),
-    p_user_created_at: userCreatedAt || null
-  });
-  return Number(result?.balance) || 0;
-}
+  if (!/^user_[A-Za-z0-9_-]+$/.test(String(userId || ""))) throw tokenError("Invalid user account.", 400);
+  const existing = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id = ?", [userId]);
+  if (rows(existing).length) return Number(rows(existing)[0].balance) || 0;
 
-async function getTokenAccount(userId, metadata, userCreatedAt) {
-  await ensureTokenAccount(userId, metadata, userCreatedAt);
-  const [account, costs] = await Promise.all([
-    supabaseRpc("pe_get_token_account", { p_user_id: userId }),
-    featureCosts()
-  ]);
-  return {
-    balance: Number(account?.balance) || 0,
-    recentTransactions: Array.isArray(account?.recentTransactions) ? account.recentTransactions : [],
-    costs: costs.costs || {},
-    defaultCost: costs.defaultCost || 1,
-    aliases: costs.aliases || {}
-  };
-}
+  const settings = await d1Query("SELECT setting_value FROM pe_token_settings WHERE setting_key='welcome_bonus_cutoff'");
+  const cutoff = settings.results?.[0]?.setting_value || "";
+  const created = Date.parse(userCreatedAt || "");
+  const cutoffTime = Date.parse(cutoff);
+  const initial = getBalance(metadata || {});
+  const welcome = initial === 0 && Number.isFinite(created) && Number.isFinite(cutoffTime) && created >= cutoffTime;
+  const balance = initial || (welcome ? 800 : 0);
 
-async function reserveTokens(userId, feature, operationId, metadata, userCreatedAt) {
-  if (!/^[A-Za-z0-9_-]{12,100}$/.test(String(operationId || ""))) {
-    throw tokenError("A valid token operation ID is required. Please retry.", 400);
+  const inserted = await d1Query(
+    "INSERT INTO pe_token_accounts(user_id,balance) VALUES(?,?) ON CONFLICT(user_id) DO NOTHING RETURNING balance",
+    [userId, balance]
+  );
+  if (rows(inserted).length && balance > 0) {
+    await d1Query(
+      "INSERT OR IGNORE INTO pe_token_ledger(id,user_id,delta,balance_after,reason,reference_id,idempotency_key,description) VALUES(?,?,?,?,?,?,?,?)",
+      ["PET-" + crypto.randomBytes(9).toString("hex").toUpperCase(), userId, balance, balance,
+       welcome ? "welcome_bonus" : "initial_sync", "welcome-" + userId, "initial-account:" + userId,
+       welcome ? "800 free welcome tokens for a new Pinaki Ethos account" : "Initial balance synchronized"]
+    );
   }
-  await ensureTokenAccount(userId, metadata || {}, userCreatedAt);
-  const result = await supabaseRpc("pe_reserve_tokens", {
-    p_user_id: userId, p_feature: feature, p_operation_id: operationId
-  });
-  return { cost: Number(result?.cost), balance: Number(result?.balance), operationId };
-}
-
-async function refundTokens(userId, feature, operationId, cost, description) {
-  return supabaseRpc("pe_refund_tokens", {
-    p_user_id: userId, p_feature: feature, p_operation_id: operationId,
-    p_cost: Number(cost), p_description: description || null
-  });
+  const current = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+  return Number(rows(current)[0]?.balance) || 0;
 }
 
 async function featureCosts() {
-  return supabaseRpc("pe_get_token_costs", {});
+  const result = await d1Query("SELECT feature,cost FROM pe_token_feature_costs ORDER BY feature");
+  const costs = {};
+  for (const item of rows(result)) costs[item.feature] = Number(item.cost) || 1;
+  return { costs, defaultCost: 5, aliases: {} };
 }
-
 async function getFeatureCost(feature) {
   const config = await featureCosts();
-  const aliases = config.aliases || {};
-  const key = aliases[feature] || (String(feature).startsWith("presentation-coach-") ? "presentation-coach" :
-    (String(feature).startsWith("ai-design-generator-") ? "ai-design-generator" : feature));
-  const value = Number((config.costs || {})[key] ?? config.defaultCost ?? 1);
-  if (!Number.isSafeInteger(value) || value < 1) throw tokenError("This feature does not have a valid token cost configured.",503);
+  const raw = String(feature || "");
+  const key = raw.startsWith("presentation-coach-") ? "presentation-coach" :
+    (raw.startsWith("ai-design-generator-") ? "ai-design-generator" : raw);
+  const value = Number(config.costs[key] ?? config.defaultCost);
+  if (!Number.isSafeInteger(value) || value < 1) throw tokenError("This feature does not have a valid token cost configured.", 503);
   return value;
 }
-
+async function getTokenAccount(userId, metadata, userCreatedAt) {
+  await ensureTokenAccount(userId, metadata, userCreatedAt);
+  const [account, history, costs] = await Promise.all([
+    d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]),
+    d1Query("SELECT id,delta,balance_after,reason,feature,reference_id,description,created_at FROM pe_token_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50", [userId]),
+    featureCosts()
+  ]);
+  return {
+    balance: Number(rows(account)[0]?.balance) || 0,
+    recentTransactions: rows(history).map(x => ({
+      id:x.id, delta:Number(x.delta), balanceAfter:Number(x.balance_after), reason:x.reason,
+      feature:x.feature, referenceId:x.reference_id, description:x.description, createdAt:x.created_at
+    })),
+    costs: costs.costs, defaultCost: costs.defaultCost, aliases: costs.aliases
+  };
+}
+async function reserveTokens(userId, feature, operationId, metadata, userCreatedAt) {
+  if (!/^[A-Za-z0-9_-]{12,100}$/.test(String(operationId || ""))) throw tokenError("A valid token operation ID is required. Please retry.", 400);
+  await ensureTokenAccount(userId, metadata || {}, userCreatedAt);
+  const existing = await d1Query("SELECT cost,status FROM pe_token_operations WHERE operation_id=? AND user_id=?", [operationId,userId]);
+  if (rows(existing).length) {
+    const op = rows(existing)[0];
+    if (op.status === "reserved") {
+      const account = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+      return { cost:Number(op.cost), balance:Number(rows(account)[0]?.balance)||0, operationId, duplicate:true };
+    }
+    throw tokenError("This token operation has already been processed.", 409);
+  }
+  const cost = await getFeatureCost(feature);
+  const now = new Date().toISOString();
+  const batch = await d1Batch([
+    {sql:"INSERT OR IGNORE INTO pe_token_operations(operation_id,user_id,feature,cost,status,created_at) VALUES(?,?,?,?, 'pending', ?)",params:[operationId,userId,String(feature).slice(0,80),cost,now]},
+    {sql:"UPDATE pe_token_accounts SET balance=balance-?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND balance>=? AND EXISTS(SELECT 1 FROM pe_token_operations WHERE operation_id=? AND status='pending') AND changes()>0",params:[cost,userId,cost,operationId]},
+    {sql:"UPDATE pe_token_operations SET status='reserved' WHERE operation_id=? AND status='pending' AND changes()>0",params:[operationId]},
+    {sql:"INSERT OR IGNORE INTO pe_token_ledger(id,user_id,delta,balance_after,reason,feature,reference_id,idempotency_key,description) SELECT ?,user_id,-cost,(SELECT balance FROM pe_token_accounts WHERE user_id=pe_token_operations.user_id),'ai_usage',feature,operation_id,?,'AI feature usage' FROM pe_token_operations WHERE operation_id=? AND status='reserved'",params:["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),"reserve:"+operationId,operationId]},
+    {sql:"DELETE FROM pe_token_operations WHERE operation_id=? AND status='pending'",params:[operationId]}
+  ]);
+  const operation = await d1Query("SELECT cost,status FROM pe_token_operations WHERE operation_id=? AND user_id=?", [operationId,userId]);
+  if (!rows(operation).length || rows(operation)[0].status !== "reserved") {
+    const account = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+    if (Number(rows(account)[0]?.balance) < cost) throw tokenError("Not enough tokens. Add tokens to your balance before using this feature.", 402);
+    throw tokenError("The token reservation could not be completed. Please retry.", 503);
+  }
+  const account = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+  return { cost, balance:Number(rows(account)[0]?.balance)||0, operationId };
+}
+async function refundTokens(userId, feature, operationId, cost, description) {
+  const op = await d1Query("SELECT cost,status FROM pe_token_operations WHERE operation_id=? AND user_id=?", [operationId,userId]);
+  if (!rows(op).length || rows(op)[0].status !== "reserved") return { duplicate:true };
+  const amount = Number(rows(op)[0].cost) || Number(cost) || 0;
+  await d1Batch([
+    {sql:"UPDATE pe_token_accounts SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND EXISTS(SELECT 1 FROM pe_token_operations WHERE operation_id=? AND status='reserved')",params:[amount,userId,operationId]},
+    {sql:"UPDATE pe_token_operations SET status='refunded',refunded_at=CURRENT_TIMESTAMP WHERE operation_id=? AND status='reserved' AND changes()>0",params:[operationId]},
+    {sql:"INSERT OR IGNORE INTO pe_token_ledger(id,user_id,delta,balance_after,reason,feature,reference_id,idempotency_key,description) SELECT ?,?, ?, (SELECT balance FROM pe_token_accounts WHERE user_id=?),'ai_refund',?,?,?,? WHERE EXISTS(SELECT 1 FROM pe_token_operations WHERE operation_id=? AND status='refunded')",params:["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),userId,amount,userId,feature,operationId,"refund:"+operationId,String(description||"AI operation failed; tokens refunded").slice(0,180),operationId]}
+  ]);
+  const account = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+  return { balance:Number(rows(account)[0]?.balance)||0 };
+}
 async function adminAdjustTokens(userId, delta, reason, description) {
-  return supabaseRpc("pe_admin_adjust_tokens", {
-    p_user_id: userId, p_delta: Number(delta),
-    p_reason: String(reason || "admin_adjustment"),
-    p_description: String(description || "")
-  });
+  const amount = Number(delta);
+  if (!Number.isSafeInteger(amount) || !amount) throw tokenError("Invalid token adjustment.",400);
+  const key = "admin:" + crypto.randomBytes(16).toString("hex");
+  const current = await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?", [userId]);
+  const before = Number(rows(current)[0]?.balance)||0;
+  if (before + amount < 0) throw tokenError("Token balance cannot become negative.",402);
+  const updated = await d1Query("UPDATE pe_token_accounts SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? RETURNING balance", [amount,userId]);
+  if (!rows(updated).length) throw tokenError("Token account was not found.",404);
+  const balance = Number(rows(updated)[0].balance);
+  await d1Query("INSERT INTO pe_token_ledger(id,user_id,delta,balance_after,reason,idempotency_key,description) VALUES(?,?,?,?,?,?,?)",
+    ["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),userId,amount,balance,reason||"admin_adjustment",key,String(description||"").slice(0,180)]);
+  return { balance, previousBalance:before };
 }
-
 async function setFeatureCost(feature, cost) {
-  return supabaseRpc("pe_set_token_cost", { p_feature: feature, p_cost: Number(cost) });
+  await d1Query("INSERT INTO pe_token_feature_costs(feature,cost,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(feature) DO UPDATE SET cost=excluded.cost,updated_at=CURRENT_TIMESTAMP", [feature,Number(cost)]);
+  return { feature, cost:Number(cost) };
 }
-
 async function allocateTeamTokens(ownerId, memberId, amount, allocationId) {
-  return supabaseRpc("pe_allocate_team_tokens", {
-    p_owner_id: ownerId, p_member_id: memberId,
-    p_amount: Number(amount), p_allocation_id: allocationId
-  });
+  const value = Number(amount);
+  const result = await d1Batch([
+    {sql:"UPDATE pe_token_accounts SET balance=balance-?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND balance>=?",params:[value,ownerId,value]},
+    {sql:"UPDATE pe_token_accounts SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND changes()>0",params:[value,memberId]},
+    {sql:"INSERT INTO pe_token_ledger(id,user_id,delta,balance_after,reason,reference_id,idempotency_key,description) SELECT ?,?, -?, balance,'team_allocation',?,?, 'Tokens allocated to team member' FROM pe_token_accounts WHERE user_id=?",params:["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),ownerId,value,allocationId,"team-out:"+allocationId,ownerId]},
+    {sql:"INSERT INTO pe_token_ledger(id,user_id,delta,balance_after,reason,reference_id,idempotency_key,description) SELECT ?,?, ?, balance,'team_allocation',?,?, 'Tokens received from team owner' FROM pe_token_accounts WHERE user_id=?",params:["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),memberId,value,allocationId,"team-in:"+allocationId,memberId]}
+  ]);
+  const [owner,member]=await Promise.all([
+    d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?",[ownerId]),
+    d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?",[memberId])
+  ]);
+  if (!rows(owner).length || !rows(member).length) throw tokenError("Team token allocation could not be completed.",400);
+  return {ownerBalance:Number(rows(owner)[0].balance),memberBalance:Number(rows(member)[0].balance)};
+}
+async function creditPurchase(userId, tokens, requestId, description) {
+  const amount=Number(tokens);
+  const key="purchase:"+String(requestId);
+  const prior=await d1Query("SELECT id FROM pe_token_ledger WHERE user_id=? AND idempotency_key=?",[userId,key]);
+  if(rows(prior).length) {
+    const a=await d1Query("SELECT balance FROM pe_token_accounts WHERE user_id=?",[userId]);
+    return {balance:Number(rows(a)[0]?.balance)||0,duplicate:true};
+  }
+  const updated=await d1Query("UPDATE pe_token_accounts SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE user_id=? RETURNING balance",[amount,userId]);
+  if(!rows(updated).length) throw tokenError("Token account was not found.",404);
+  const balance=Number(rows(updated)[0].balance);
+  await d1Query("INSERT INTO pe_token_ledger(id,user_id,delta,balance_after,reason,reference_id,idempotency_key,description) VALUES(?,?,?,?,?,?,?,?)",
+    ["PET-"+crypto.randomBytes(9).toString("hex").toUpperCase(),userId,amount,balance,"purchase",requestId,key,String(description||"Verified token purchase").slice(0,180)]);
+  return {balance,duplicate:false};
+}
+async function linkTeamMember(ownerId, memberId) {
+  await d1Query("INSERT OR IGNORE INTO pe_token_team_members(owner_id,member_id) VALUES(?,?)",[ownerId,memberId]);
+  return {linked:true};
+}
+async function supabaseRpc(name,args) {
+  const a=args||{};
+  if(name==="pe_get_token_account") {
+    const result=await getTokenAccount(a.p_user_id,{},null);
+    return {balance:result.balance,recentTransactions:result.recentTransactions};
+  }
+  if(name==="pe_credit_purchase") return creditPurchase(a.p_user_id,a.p_tokens,a.p_request_id,a.p_description);
+  if(name==="pe_admin_link_team_member") return linkTeamMember(a.p_owner_id,a.p_member_id);
+  throw tokenError("Unsupported token database operation: "+name,500);
 }
 
-
+async function listTokenAccountsCompat() { return listTokenAccounts(); }
 module.exports = {
-  tokenError,
-  clerk,
-  sameOrigin,
-  authenticateRequest,
-  verifySessionToken,
-  reloadUser,
-  savePrivateMetadata,
-  getBalance,
-  getLedger,
-  appendEntry,
-  getFeatureCost,
-  reserveTokens,
-  refundTokens,
-  featureCosts,
-  supabaseRpc,
-  ensureTokenAccount,
-  getTokenAccount,
-  adminAdjustTokens,
-  setFeatureCost,
-  allocateTeamTokens,
-  listTokenAccounts,
-  listTokenActivity
+  tokenError, clerk, sameOrigin, authenticateRequest, verifySessionToken,
+  reloadUser, savePrivateMetadata, getBalance, getLedger, appendEntry,
+  getFeatureCost, reserveTokens, refundTokens, featureCosts, supabaseRpc,
+  ensureTokenAccount, getTokenAccount, adminAdjustTokens, setFeatureCost,
+  allocateTeamTokens, listTokenAccounts, listTokenActivity, d1Query, d1Batch,
+  creditPurchase
 };
