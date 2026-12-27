@@ -453,6 +453,7 @@
             }
         }
     </style>
+    <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZGlyZWN0LWltcGFsYS01MzgyLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
     <link rel="stylesheet" href="/professional.css">
 </head>
 
@@ -836,6 +837,34 @@
     }
 
 
+    let pinakiClerkReady;
+    async function getFreshPinakiAuthToken() {
+        if (!pinakiClerkReady) {
+            pinakiClerkReady = (async () => {
+                if (!window.Clerk) {
+                    throw new Error("Secure sign-in could not load. Refresh the page and try again.");
+                }
+                await window.Clerk.load();
+                return window.Clerk;
+            })();
+        }
+        const clerk = await pinakiClerkReady;
+        const session = clerk.session;
+        if (!session) {
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace("/login.html?redirect_url=" + next);
+            throw new Error("Your sign-in session ended. Please sign in again.");
+        }
+        const token = await session.getToken();
+        if (!token) {
+            throw new Error("Your sign-in session could not be refreshed. Please sign in again.");
+        }
+        localStorage.setItem("prismAuthToken", token);
+        localStorage.setItem("prismToken", token);
+        localStorage.setItem("token", token);
+        return token;
+    }
+
     /* =========================
        SEND REAL AI MESSAGE
     ========================= */
@@ -916,7 +945,7 @@
 
                         headers: {
                             "Content-Type": "application/json",
-                            "Authorization": "Bearer " + (localStorage.getItem("prismAuthToken") || localStorage.getItem("prismToken") || localStorage.getItem("token") || "")
+                            "Authorization": "Bearer " + await getFreshPinakiAuthToken()
                         },
 
                         body: JSON.stringify({
