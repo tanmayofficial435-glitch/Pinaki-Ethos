@@ -102,7 +102,7 @@ body.manual-create-mode #aiChat { display: none !important; }.ai-chat{position:f
 <div class="app"><aside class="leftbar">
 <button class="tool" onclick="openPanel('templates')">▦<span>Templates</span></button><button class="tool" onclick="openPanel('elements')">◇<span>Elements</span></button><button class="tool" onclick="addText()">T<span>Text</span></button><button class="tool" onclick="openImagePicker()">↑<span>Uploads</span></button><button class="tool web-search-tool" onclick="openPanel('websearch')">🔎<span>Google</span></button><button class="tool" onclick="openPanel('draw')">✎<span>Draw</span></button><button class="tool" onclick="openPanel('photo')">🪄<span>Photo FX</span></button><button class="tool" onclick="openPanel('background')">🎨<span>Background</span></button><button class="tool" onclick="openPanel('layers')">▤<span>Layers</span></button><button class="tool ai-assistant-tool" onclick="toggleAIChat()">✦<span>Pinaki Ethos</span></button><input id="imageInput" type="file" accept="image/*" hidden onchange="uploadImage(event)">
 </aside>
-<main class="main"><div class="workhead"><button onclick="addSlide()">＋ New slide</button><button onclick="duplicateSlide()">⧉ Duplicate</button><button onclick="deleteSlide()">⌫ Delete</button><div class="sep"></div><button onclick="moveSlide(-1)">←</button><button onclick="moveSlide(1)">→</button><button onclick="toggleGrid()">▦ Grid</button><div class="sep"></div><button onclick="openPanel('animate')">✨ Animate</button><button onclick="saveEditorProject(true)">✓ Save</button><button onclick="exportProject()">⇩ Export</button><button onclick="previewCanvas()">▣ Preview</button></div>
+<main class="main"><div class="workhead"><button onclick="addSlide()">＋ New slide</button><button onclick="duplicateSlide()">⧉ Duplicate</button><button onclick="deleteSlide()">⌫ Delete</button><div class="sep"></div><button onclick="moveSlide(-1)">←</button><button onclick="moveSlide(1)">→</button><button onclick="toggleGrid()">▦ Grid</button><div class="sep"></div><button onclick="openPanel('animate')">✨ Animate</button><button onclick="saveEditorProject(true)">✓ Save</button><button onclick="exportProject()">⇩ Export</button><button onclick="exportPng()">▧ Export PNG</button><button onclick="previewCanvas()">▣ Preview</button></div>
 <div class="canvas"><div class="stage selected" id="stage" onclick="selectStage(event)"><div class="stage-grid" id="grid"></div></div><div class="slidebar" id="slides"></div><div class="context"><span class="label">SLIDE</span><button onclick="addSlide()">＋ Add new slide</button><button onclick="openImagePicker()">↑ Upload image</button><button onclick="addText()">T Add text</button><button onclick="addShape()">◇ Element</button><span class="label">COLOR</span><button class="context-color-wheel" title="Open colour wheel" onclick="openPanel('background')">🎨</button><button class="sw" style="background:#ffffff" title="White" onclick="setSlideColor('#ffffff')"></button><button class="sw" style="background:#f4f1ff" title="Lavender" onclick="setSlideColor('#f4f1ff')"></button><button class="sw" style="background:#e8f7ff" title="Sky" onclick="setSlideColor('#e8f7ff')"></button><button class="sw" style="background:#ffe8f1" title="Rose" onclick="setSlideColor('#ffe8f1')"></button><button class="sw" style="background:#fff0d6" title="Warm" onclick="setSlideColor('#fff0d6')"></button><button class="sw" style="background:#e8f5e9" title="Mint" onclick="setSlideColor('#e8f5e9')"></button><button class="sw" style="background:#dbeafe" title="Blue" onclick="setSlideColor('#dbeafe')"></button><button class="sw" style="background:#c7d2fe" title="Indigo" onclick="setSlideColor('#c7d2fe')"></button><button class="sw" style="background:#ddd6fe" title="Violet" onclick="setSlideColor('#ddd6fe')"></button><button class="sw" style="background:#fbcfe8" title="Pink" onclick="setSlideColor('#fbcfe8')"></button><button class="sw" style="background:#bae6fd" title="Cyan" onclick="setSlideColor('#bae6fd')"></button><button class="sw" style="background:#a7f3d0" title="Emerald" onclick="setSlideColor('#a7f3d0')"></button><button class="sw" style="background:#fde68a" title="Gold" onclick="setSlideColor('#fde68a')"></button><button class="sw" style="background:#fecaca" title="Red" onclick="setSlideColor('#fecaca')"></button><button class="sw" style="background:#1e1b2e" title="Midnight" onclick="setSlideColor('#1e1b2e')"></button><button class="sw" style="background:#172554" title="Deep blue" onclick="setSlideColor('#172554')"></button><button class="sw" style="background:#312e81" title="Deep indigo" onclick="setSlideColor('#312e81')"></button><button class="sw" style="background:#3b0764" title="Deep purple" onclick="setSlideColor('#3b0764')"></button><button class="sw" style="background:#164e63" title="Deep cyan" onclick="setSlideColor('#164e63')"></button><button class="sw" style="background:#134e4a" title="Deep teal" onclick="setSlideColor('#134e4a')"></button><button class="sw" style="background:#14532d" title="Deep green" onclick="setSlideColor('#14532d')"></button><button class="sw" style="background:#581c87" title="Plum" onclick="setSlideColor('#581c87')"></button><button class="sw" style="background:#7f1d1d" title="Deep red" onclick="setSlideColor('#7f1d1d')"></button><button class="sw" style="background:#3f3f46" title="Charcoal" onclick="setSlideColor('#3f3f46')"></button></div></div></main></div>
 <div class="panel" id="panel"></div><div class="toast" id="toast"></div>
 <div class="modalbg" id="publishModal"><div class="modal"><h2 id="publishTitle">Publish</h2><p id="publishText"></p><label>Project name</label><input id="publishName"><div class="modalactions"><button class="topbtn" onclick="closePublish()">Cancel</button><button class="primary" onclick="confirmPublish()">Publish</button></div></div></div><div class="modalbg" id="textModal"><div class="modal"><h2>Add text to your design</h2><p>Enter your text in this box. It will be placed directly on the canvas.</p><textarea id="newTextInput" rows="5" placeholder="Enter your text in this box..." onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')confirmAddText()"></textarea><div class="modalactions"><button class="topbtn" onclick="closeTextModal()">Cancel</button><button class="primary" onclick="confirmAddText()">Add to page</button></div></div></div>
@@ -213,6 +213,69 @@ function recordEditorOpen(){if(!activeProjectId||activeProjectId==='standalone')
 recordEditorOpen();
 
 function exportProject(){saveEditorProject();const payload={app:'Pinaki Ethos',formatVersion:1,name:document.getElementById('fileName')?.value||name||'Untitled design',type,slides,current,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(payload.name.replace(/[^a-z0-9-_ ]/gi,'').trim()||'pinaki-project')+'.pinaki.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Editable project file exported');}
+
+async function exportPng(){
+ const slide=slides[current];
+ if(!slide)return toast('There is no design to export');
+ const width=1920,height=1080,scale=width/1100;
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d');
+ const stageRect=stage.getBoundingClientRect();
+ const px=function(v,total,fallback){if(v===undefined||v===null||v==='')return fallback||0;const n=parseFloat(v);if(!Number.isFinite(n))return fallback||0;return String(v).includes('%')?n/100*total:n*scale};
+ const rounded=function(c,x,y,w,h,r){const rr=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+rr,y);c.arcTo(x+w,y,x+w,y+h,rr);c.arcTo(x+w,y+h,x,y+h,rr);c.arcTo(x,y+h,x,y,rr);c.arcTo(x,y,x+w,y,rr);c.closePath()};
+ const background=function(value,x,y,w,h){const raw=String(value||'#829779');const colors=raw.match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)/g)||[];if(raw.indexOf('linear-gradient')===0&&colors.length>1){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[colors.length-1]);return g}return colors[0]||raw};
+ const wrapText=function(text,maxWidth,font){const lines=[];String(text||'').split('\n').forEach(function(paragraph){if(!paragraph){lines.push('');return}let line='';paragraph.split(/\s+/).forEach(function(word){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});lines.push(line)});return lines};
+ const loadImage=function(src){return new Promise(function(resolve){const img=new Image();if(/^https?:/i.test(src))img.crossOrigin='anonymous';img.onload=function(){resolve(img)};img.onerror=function(){resolve(null)};img.src=src})};
+ try{
+  ctx.fillStyle=slide.color||'#ffffff';ctx.fillRect(0,0,width,height);
+  ctx.save();ctx.globalAlpha=(slide.opacity===undefined?100:slide.opacity)/100;
+  let missingImages=0;
+  for(const item of (slide.elements||[])){
+   const x=px(item.left,width,0),y=px(item.top,height,0);
+   const w=Math.max(1,px(item.width,width,240)),fontSize=Math.max(8,parseFloat(item.fontSize)||28)*scale;
+   let h=item.height==='auto'||!item.height?Math.max(fontSize*2,80*scale):Math.max(1,px(item.height,height,100));
+   if(item.kind==='text'){
+    ctx.save();ctx.globalAlpha=(item.opacity===undefined?100:item.opacity)/100;
+    ctx.fillStyle=item.color||'#171525';ctx.textAlign=item.textAlign||'left';ctx.textBaseline='top';
+    ctx.font=(item.fontStyle||'normal')+' '+(item.weight||'700')+' '+fontSize+'px '+(item.fontFamily||'Arial, sans-serif');
+    const lines=wrapText(item.text||'',Math.max(30,w-18*scale),ctx.font),lineHeight=fontSize*1.25;
+    const startX=ctx.textAlign==='center'?x+w/2:ctx.textAlign==='right'?x+w-8*scale:x+8*scale;
+    lines.forEach(function(line,index){ctx.fillText(line,startX,y+8*scale+index*lineHeight)});
+    if(item.textDecoration==='underline'){const max=ctx.measureText(String(item.text||'').split('\n')[0]).width;ctx.strokeStyle=item.color||'#171525';ctx.lineWidth=Math.max(1,scale);ctx.beginPath();ctx.moveTo(startX,y+8*scale+fontSize*1.1);ctx.lineTo(startX+max,y+8*scale+fontSize*1.1);ctx.stroke()}
+    ctx.restore();continue;
+   }
+   if(item.kind==='image'){
+    const img=await loadImage(item.src||'');if(!img){missingImages++;continue}
+    ctx.save();ctx.globalAlpha=(item.opacity===undefined?100:item.opacity)/100;
+    const cx=x+w/2,cy=y+h/2;ctx.translate(cx,cy);
+    const rotation=(Number(item.rotation)||0)*Math.PI/180;ctx.rotate(rotation);
+    const flipX=item.flipX||1,flipY=item.flipY||1;ctx.scale(flipX,flipY);
+    ctx.filter=item.filter||'none';
+    const radius=Math.max(0,Number(item.radius)||0)*scale;
+    rounded(ctx,-w/2,-h/2,w,h,radius);ctx.clip();
+    const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+    const fit=item.objectFit||'contain';let sx=0,sy=0,sw=iw,sh=ih,dx=-w/2,dy=-h/2,dw=w,dh=h;
+    if(fit==='cover'){const sourceRatio=iw/ih,targetRatio=w/h;if(sourceRatio>targetRatio){sw=ih*targetRatio;sx=(iw-sw)/2}else{sh=iw/targetRatio;sy=(ih-sh)/2}}
+    else{const ratio=Math.min(w/iw,h/ih);dw=iw*ratio;dh=ih*ratio;dx=-dw/2;dy=-dh/2}
+    ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);ctx.restore();continue;
+   }
+   ctx.save();ctx.globalAlpha=(item.opacity===undefined?100:item.opacity)/100;
+   ctx.fillStyle=background(item.background||'#829779',x,y,w,h);
+   if(item.shadow){ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=14*scale;ctx.shadowOffsetY=5*scale}
+   rounded(ctx,x,y,w,h,Number(item.radius)||0);ctx.fill();
+   if(item.border){ctx.strokeStyle=item.border;ctx.lineWidth=2*scale;ctx.stroke()}
+   ctx.restore();
+  }
+  ctx.restore();
+  const blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/png')});
+  if(!blob)throw new Error('The browser could not create the PNG file.');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(String(name||'Pinaki-design').replace(/[^a-z0-9-_ ]/gi,'').trim()||'Pinaki-design')+'-slide-'+(current+1)+'.png';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);
+  toast('PNG exported at 1920 × 1080'+(missingImages?' · '+missingImages+' image(s) could not be loaded':''));
+ }catch(error){console.error('PNG export failed',error);toast('PNG export failed: '+(error.message||'unsupported image'))}
+}
+
 function deleteSelectedElement(){const selected=stage.querySelector('.element.selected');if(!selected)return false;deleteElement(Number(selected.dataset.i));return true}
 document.addEventListener('keydown',e=>{const tag=(e.target?.tagName||'').toLowerCase(),editing=e.target?.isContentEditable||['input','textarea','select'].includes(tag);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEditorProject(true);return;}if(editing)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction();return;}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction();return;}if((e.key==='Delete'||e.key==='Backspace')&&deleteSelectedElement()){e.preventDefault();return;}if(e.key==='Escape'){closeToolPanel();closePreview();closePublish();}});
 applyTheme();updateAccount();render();startFirstDemo();
