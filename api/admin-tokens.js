@@ -56,7 +56,7 @@ module.exports=async function(req,res){
     const u=userMap.get(x.user_id);
     return {id:x.id,userId:x.user_id,name:u?.name||"Former/unknown member",email:u?.email||"",delta:Number(x.delta),amount:Math.abs(Number(x.delta)||0),balanceBefore:Number(x.balance_after)-Number(x.delta),balanceAfter:Number(x.balance_after),reason:x.reason,feature:x.feature,referenceId:x.reference_id,description:x.description,createdAt:x.created_at};
    });
-   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length,tokenDatabaseReady:dbReady,databaseWarning:dbReady?null:"Member accounts loaded. Token balances and transaction history need the Supabase token migration and credentials."});
+   return res.status(200).json({ok:true,users:list,costs:costs.costs||{},transactions,memberCount:list.length,tokenDatabaseReady:dbReady,databaseWarning:dbReady?null:"Member accounts loaded. Apply cloudflare/migrations/0001_token_ledger.sql to the pinaki_tokens D1 database and configure the Cloudflare D1 API credentials in Vercel."});
   }
   const input=body(req);const action=String(input.action||"");
   if(action==="adjust"){
