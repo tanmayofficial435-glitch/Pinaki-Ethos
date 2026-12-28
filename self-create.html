@@ -280,6 +280,125 @@ function deleteSelectedElement(){const selected=stage.querySelector('.element.se
 document.addEventListener('keydown',e=>{const tag=(e.target?.tagName||'').toLowerCase(),editing=e.target?.isContentEditable||['input','textarea','select'].includes(tag);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEditorProject(true);return;}if(editing)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction();return;}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction();return;}if((e.key==='Delete'||e.key==='Backspace')&&deleteSelectedElement()){e.preventDefault();return;}if(e.key==='Escape'){closeToolPanel();closePreview();closePublish();}});
 applyTheme();updateAccount();render();startFirstDemo();
 </script><script src="/brand-logo.js" defer></script>
+
+<script id="pinaki-advanced-object-tools">
+(function(){
+  const stage=document.getElementById('stage');
+  const bar=document.querySelector('.workhead');
+  if(!stage||!bar||document.getElementById('pinaki-advanced-tools'))return;
+  const group=document.createElement('span');
+  group.id='pinaki-advanced-tools';
+  group.className='pinaki-advanced-tools';
+  group.setAttribute('aria-label','Advanced object controls');
+  group.innerHTML=
+    '<span class="sep"></span>'+
+    '<button type="button" title="Undo (Ctrl/Cmd+Z)" onclick="undoAction()">↶ Undo</button>'+
+    '<button type="button" title="Redo (Ctrl/Cmd+Shift+Z)" onclick="redoAction()">↷ Redo</button>'+
+    '<span class="sep"></span>'+
+    '<button type="button" title="Center selected object horizontally" onclick="pinakiAdvancedObjectTool(\'center-x\')">↔ Center X</button>'+
+    '<button type="button" title="Center selected object vertically" onclick="pinakiAdvancedObjectTool(\'center-y\')">↕ Center Y</button>'+
+    '<button type="button" title="Duplicate selected object (Ctrl/Cmd+D)" onclick="pinakiAdvancedObjectTool(\'duplicate\')">⧉ Duplicate</button>'+
+    '<button type="button" title="Move selected object one layer backward" onclick="pinakiAdvancedObjectTool(\'backward\')">↓ Back</button>'+
+    '<button type="button" title="Move selected object one layer forward" onclick="pinakiAdvancedObjectTool(\'forward\')">↑ Front</button>'+
+    '<button type="button" title="Flip selected image horizontally" onclick="pinakiAdvancedObjectTool(\'flip-x\')">⇋ Flip image</button>';
+  bar.appendChild(group);
+  const style=document.createElement('style');
+  style.textContent=
+    '.pinaki-advanced-tools{display:contents}.workhead .sep{flex:0 0 1px}'+
+    '.workhead button:focus-visible{outline:3px solid #829779;outline-offset:2px}'+
+    '@media(max-width:800px){#pinaki-advanced-tools{display:contents}.workhead{max-height:30vh;overflow:auto}}';
+  document.head.appendChild(style);
+  function selected(){
+    const el=stage.querySelector('.element.selected');
+    return el?{el,index:Number(el.dataset.i)}:null;
+  }
+  function run(action){
+    const picked=selected();
+    if(!picked)return toast('Select an object on the canvas first');
+    const list=slides[current].elements;
+    const item=list[picked.index];
+    if(!item)return;
+    if(action==='center-x'||action==='center-y'){
+      snapshot();
+      const x=picked.el.offsetLeft,y=picked.el.offsetTop,w=picked.el.offsetWidth,h=picked.el.offsetHeight;
+      if(action==='center-x')item.left=(((stage.clientWidth-w)/2)/stage.clientWidth*100)+'%';
+      else item.top=(((stage.clientHeight-h)/2)/stage.clientHeight*100)+'%';
+      render();
+      const next=stage.querySelector('[data-i="'+picked.index+'"]');
+      if(next)next.classList.add('selected');
+      toast(action==='center-x'?'Object centered horizontally':'Object centered vertically');
+      return;
+    }
+    if(action==='duplicate'){
+      snapshot();
+      const copy=JSON.parse(JSON.stringify(item));
+      const shift=(value,amount)=>{const n=parseFloat(value)||0;return (n+amount)+(String(value).includes('%')?'%':'px')};
+      copy.left=shift(copy.left, String(copy.left).includes('%')?2.5:24);
+      copy.top=shift(copy.top, String(copy.top).includes('%')?2.5:24);
+      list.splice(picked.index+1,0,copy);
+      render();
+      const next=stage.querySelector('[data-i="'+(picked.index+1)+'"]');
+      if(next)selectElement(next);
+      toast('Object duplicated');
+      return;
+    }
+    if(action==='backward'||action==='forward'){
+      const target=action==='backward'?picked.index-1:picked.index+1;
+      if(target<0||target>=list.length)return toast('Object is already at that layer limit');
+      snapshot();
+      const moved=list.splice(picked.index,1)[0];
+      list.splice(target,0,moved);
+      render();
+      const next=stage.querySelector('[data-i="'+target+'"]');
+      if(next)selectElement(next);
+      toast(action==='backward'?'Moved one layer backward':'Moved one layer forward');
+      return;
+    }
+    if(action==='flip-x'){
+      if(item.kind!=='image')return toast('Horizontal flip is available for images');
+      snapshot();
+      item.flipX=item.flipX===-1?1:-1;
+      render();
+      const next=stage.querySelector('[data-i="'+picked.index+'"]');
+      if(next)selectElement(next);
+      toast('Image flipped horizontally');
+    }
+  }
+  window.pinakiAdvancedObjectTool=run;
+  document.addEventListener('keydown',function(event){
+    const target=event.target;
+    const tag=(target&&target.tagName||'').toLowerCase();
+    if(target&&(target.isContentEditable||['input','textarea','select'].includes(tag)))return;
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='d'){
+      event.preventDefault();run('duplicate');
+    }
+    if(event.altKey&&event.key.toLowerCase()==='h'){
+      event.preventDefault();run('center-x');
+    }
+    if(event.altKey&&event.key.toLowerCase()==='v'){
+      event.preventDefault();run('center-y');
+    }
+  });
+  const originalCreateElement=window.createElement;
+  // The editor's renderer uses this same function declaration; apply stored image flips after each render.
+  const observer=new MutationObserver(function(records){
+    records.forEach(function(record){
+      record.addedNodes.forEach(function(node){
+        if(node.nodeType!==1||!node.classList||!node.classList.contains('image-el'))return;
+        const i=Number(node.dataset.i),item=slides[current]&&slides[current].elements[i];
+        if(!item)return;
+        const transforms=[];
+        if(item.transform)transforms.push(item.transform);
+        if(item.flipX===-1)transforms.push('scaleX(-1)');
+        if(item.flipY===-1)transforms.push('scaleY(-1)');
+        node.style.transform=transforms.join(' ');
+      });
+    });
+  });
+  observer.observe(stage,{childList:true});
+})();
+</script>
+
 </body></html>
 
 <style id="pinaki-self-create-final-polish">
