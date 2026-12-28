@@ -22,8 +22,23 @@
 </main>
 <script>
 let pinakiClerkReady;
+async function waitForClerk(){
+ if(window.Clerk)return window.Clerk;
+ const script=document.querySelector('script[data-clerk-publishable-key]');
+ if(!script)throw new Error("Secure sign-in could not load. Refresh and try again.");
+ await new Promise((resolve,reject)=>{
+  let settled=false;
+  const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve();};
+  const timer=setTimeout(()=>finish(new Error("Secure sign-in is taking too long to load. Please refresh and try again.")),12000);
+  script.addEventListener("load",()=>finish(window.Clerk?null:new Error("Secure sign-in could not initialise. Please refresh and try again.")),{once:true});
+  script.addEventListener("error",()=>finish(new Error("Secure sign-in could not load. Check your connection and try again.")),{once:true});
+  if(window.Clerk)finish();
+ });
+ if(!window.Clerk)throw new Error("Secure sign-in could not initialise. Please refresh and try again.");
+ return window.Clerk;
+}
 async function authToken(){
- if(!pinakiClerkReady){pinakiClerkReady=(async()=>{if(!window.Clerk)throw new Error("Secure sign-in could not load. Refresh and try again.");await window.Clerk.load();return window.Clerk;})();}
+ if(!pinakiClerkReady){pinakiClerkReady=(async()=>{const clerk=await waitForClerk();await clerk.load();return clerk;})();}
  const clerk=await pinakiClerkReady;
  if(!clerk.session){const next=encodeURIComponent(location.pathname+location.search);location.replace("/login.html?redirect_url="+next);throw new Error("Your sign-in session ended. Please sign in again.");}
  const token=await clerk.session.getToken();
