@@ -309,6 +309,9 @@ async function requestJson(url, options) {
   let data = {};
   try { data = await response.json(); } catch {}
   if (!response.ok || !data.ok) {
+    if (response.status === 401) {
+      window.location.replace("/management?next=subscriptions");
+    }
     const error = new Error(data.error || "The request could not be completed.");
     error.status = response.status;
     throw error;
@@ -467,15 +470,15 @@ document.getElementById("logoutButton").addEventListener("click", async function
     if (await verifyManagementSession()) {
       await loadMembers(true);
     } else {
-      const notice = document.getElementById("setupNotice");
-      notice.textContent = "Your management session has expired. Sign in again from the Management Console.";
-      notice.classList.remove("hidden");
+      window.location.replace("/management?next=subscriptions");
     }
   } catch (error) {
+    if (error.status === 401) {
+      window.location.replace("/management?next=subscriptions");
+      return;
+    }
     const notice = document.getElementById("setupNotice");
-    notice.textContent = error.status === 401
-      ? "Your management session has expired. Sign in again from the Management Console."
-      : "Could not verify management access. Please refresh and try again.";
+    notice.textContent = "Could not verify management access. Please refresh and try again.";
     notice.classList.remove("hidden");
   }
 })();
