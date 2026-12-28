@@ -396,6 +396,14 @@ input:focus{border-color:#527a8a;box-shadow:0 0 0 3px rgba(82,122,138,.12)}
                     window.location.replace("/management/tokens");
                     return;
                 }
+                if (nextPage === "subscriptions") {
+                    window.location.replace("/management/subscriptions");
+                    return;
+                }
+                if (nextPage === "payments") {
+                    window.location.replace("/management/payments");
+                    return;
+                }
                 await checkSession();
             } catch (error) {
                 loginMessage.textContent = error.message || "Sign-in failed. Please try again.";
@@ -422,14 +430,9 @@ input:focus{border-color:#527a8a;box-shadow:0 0 0 3px rgba(82,122,138,.12)}
         refreshButton.addEventListener("click", checkSession);
 
         async function beginManagementEntry() {
-            try {
-                await fetch("/api/admin-auth", {
-                    method: "DELETE",
-                    credentials: "same-origin",
-                    cache: "no-store"
-                });
-            } catch {}
-            showLogin("Enter the management password to open the console.");
+            // Preserve a valid eight-hour management session across page reloads.
+            // Expired or missing sessions are handled by checkSession() and shown the login form.
+            await checkSession();
         }
 
         beginManagementEntry();
