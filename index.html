@@ -2737,6 +2737,37 @@ html:has(body.dark-theme){color-scheme:dark!important}
 .dark-theme .welcome-overlay{background:rgba(2,6,23,.82)!important}
 @media(max-width:850px){.dark-theme nav{background:#0A1633!important}}
 
+
+/* Keep the homepage theme switch visible regardless of navigation layout */
+#themeToggle.theme-btn{
+  position:fixed!important;
+  right:24px!important;
+  bottom:24px!important;
+  top:auto!important;
+  z-index:99999!important;
+  display:inline-flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  min-height:46px!important;
+  padding:12px 18px!important;
+  border:1px solid #CBD5E1!important;
+  border-radius:999px!important;
+  background:#17243A!important;
+  color:#FFFFFF!important;
+  box-shadow:0 8px 28px rgba(15,23,42,.24)!important;
+  font-size:14px!important;
+  font-weight:750!important;
+  cursor:pointer!important;
+}
+.dark-theme #themeToggle.theme-btn{
+  background:#F97316!important;
+  color:#FFFFFF!important;
+  border-color:#F97316!important;
+}
+@media(max-width:520px){
+  #themeToggle.theme-btn{right:14px!important;bottom:14px!important}
+}
+
 /* Theme switch visibility and responsive navigation fix */
 #themeToggle.theme-btn{
   display:inline-flex!important;visibility:visible!important;opacity:1!important;
