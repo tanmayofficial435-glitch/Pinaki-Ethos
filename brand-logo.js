@@ -32,7 +32,7 @@
       if(el.querySelector(".pe-brand-logo"))return;
       const existing=el.querySelector(".mark,.logo-orb,.brand-mark,.brand-icon,.logo-icon");
       if(existing){addLogo(existing,true);return;}
-      const img=document.createElement("img");img.src="/favicon.svg";img.alt="";img.className="pe-brand-logo pe-large";el.insertBefore(img,el.firstChild);
+      const img=document.createElement("img");img.src="/pinaki-logo.svg";img.alt="";img.className="pe-brand-logo pe-large";el.insertBefore(img,el.firstChild);
     });
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enforcePermanentLight,{once:true});
