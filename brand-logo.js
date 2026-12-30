@@ -19,7 +19,7 @@
     slot.dataset.peLogoReady="1";
     slot.classList.add("pe-logo-slot");
     const img=document.createElement("img");
-    img.src="/favicon.svg";img.alt="Pinaki Ethos";
+    img.src="/pinaki-logo.svg";img.alt="Pinaki Ethos";
     img.className="pe-brand-logo"+(large?" pe-large":"");
     slot.replaceChildren(img);
   }
