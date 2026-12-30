@@ -1526,7 +1526,7 @@ overflow-y: auto;
                 Pricing
             </a>
 
-            <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">☾ Dark</button>
+            <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Switch between light and dark themes">🌙 Dark mode</button>
 
             <a
                 href="login.html"
@@ -2079,7 +2079,7 @@ overflow-y: auto;
             document.body.classList.toggle("light-theme", theme !== "dark");
             const button = document.getElementById("themeToggle");
             if (button) {
-                button.textContent = theme === "dark" ? "☀ Light" : "☾ Dark";
+                button.textContent = theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
                 button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
                 button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
             }
