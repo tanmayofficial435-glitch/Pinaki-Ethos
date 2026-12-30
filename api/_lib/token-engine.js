@@ -103,7 +103,18 @@ async function authenticateRequest(req) {
   const authorization = String(req.headers.authorization || "");
   if (!authorization.startsWith("Bearer ")) throw tokenError("Sign in to Pinaki Ethos to use tokens.", 401);
   const userId = await verifySessionToken(authorization.slice(7), req);
-  const user = await clerk("/users/" + encodeURIComponent(userId));
+  let user;
+  try {
+    user = await clerk("/users/" + encodeURIComponent(userId));
+  } catch (error) {
+    // A development-instance session can be cryptographically valid but its user ID
+    // will not exist in the production instance. Return an auth error, not a misleading
+    // API 404, and never create or silently map a different account.
+    if (Number(error.status) === 404) {
+      throw tokenError("This account belongs to a different Clerk environment. Please create or sign in to your production Pinaki Ethos account.", 401);
+    }
+    throw error;
+  }
   const primaryEmail = (user.email_addresses || []).find(e => e.id === user.primary_email_address_id)?.email_address || (user.email_addresses || [])[0]?.email_address || "";
   const ownerEmail = String(process.env.PINAKI_OWNER_EMAIL || "tanmay.official435@gmail.com").trim().toLowerCase();
   const ownerUserId = String(process.env.PINAKI_OWNER_USER_ID || "").trim();
