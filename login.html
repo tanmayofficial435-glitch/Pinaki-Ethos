@@ -416,8 +416,7 @@
         }
     </style>
 
-    <script defer crossorigin="anonymous" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
-    <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZGlyZWN0LWltcGFsYS01MzgyLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://direct-impala-5382.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+    <script defer src="/clerk-loader.js"></script>
     <link rel="stylesheet" href="/professional.css">
 <style>
 html,body{min-height:100%;color-scheme:light!important}
@@ -566,15 +565,7 @@ h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(34px,6v
             const submitButton = document.getElementById("submitButton");
 
             try {
-                if (!window.Clerk) {
-                    throw new Error("Clerk could not load. Refresh the page and try again.");
-                }
-
-                await window.Clerk.load({
-                    ui: { ClerkUI: window.__internal_ClerkUICtor }
-                });
-
-                const clerk = window.Clerk;
+                const clerk = await window.PinakiClerk.load({ ui: true });
 
                 async function saveClerkSession(state) {
                     const user = state?.user || clerk.user;
