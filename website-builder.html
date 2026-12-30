@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f5">
+<title>Website Builder | Pinaki Ethos</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#17243a;--blue:#2865d8;--gold:#c7a96b;--paper:#f7f7f5;--line:#e1e5eb;--muted:#687385}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:.02em;display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;background:var(--navy);color:#fff;width:32px;height:32px;border-radius:8px}
+.actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:7px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer}.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.btn:hover{border-color:var(--blue)}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.sidebar{padding:22px 18px;background:#fff;border-right:1px solid var(--line);overflow:auto}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--blue);text-transform:uppercase}.sidebar h1{font-size:22px;margin:9px 0 5px;letter-spacing:-.04em}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 20px}
+.field{margin:15px 0}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;padding:10px 11px;font:13px inherit;color:var(--navy);outline:none}.field textarea{resize:vertical;min-height:75px;line-height:1.5}.field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2865d81a}
+.color-row{display:flex;gap:10px;align-items:center}.color-row input{width:44px;height:34px;padding:2px}.section-list{display:grid;gap:7px;margin:10px 0}.section-chip{border:1px solid var(--line);border-radius:7px;padding:9px 10px;font-size:11px;font-weight:750;background:#fafbfc}
+.stage{padding:24px;min-width:0}.stagebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--muted);font-size:11px;font-weight:750}.preview-shell{max-width:1100px;margin:0 auto;background:#fff;border:1px solid #dfe3e9;border-radius:10px;overflow:hidden;box-shadow:0 15px 45px #17243a0b}.browserbar{height:35px;background:#f1f3f6;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 13px}.dot{width:7px;height:7px;background:#c5cbd4;border-radius:50%}.preview{min-height:680px;--accent:#2865d8}.site-nav{height:68px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f4}.site-name{font-weight:900;font-size:16px}.site-links{font-size:11px;color:#687385}.hero{padding:85px 8% 75px;background:linear-gradient(135deg,#f7f8fb,#fff);text-align:left}.hero-tag{font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}.hero h2{max-width:700px;font-size:clamp(35px,5vw,62px);line-height:1.03;letter-spacing:-.055em;margin:18px 0;color:#17243a}.hero p{max-width:590px;color:#657083;font-size:14px;line-height:1.8}.hero-cta{display:inline-block;margin-top:18px;padding:13px 19px;background:var(--accent);color:#fff;text-decoration:none;border-radius:6px;font-size:11px;font-weight:850}
+.extra-section{padding:55px 8%;border-top:1px solid #edf0f4}.extra-section h3{font-size:25px;margin:0 0 10px}.extra-section p{color:#687385;line-height:1.8;font-size:13px;max-width:650px}.site-footer{padding:24px 8%;background:#17243a;color:#fff;font-size:10px}
+.notice{margin-top:16px;color:#657083;font-size:11px;line-height:1.5}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.stage{padding:14px}.preview{min-height:560px}.top{padding:0 12px}.actions .btn{padding:9px 10px}.site-nav{padding:0 5%}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="mark">P</span> PINAKI ETHOS <span style="font-size:10px;color:#7a8492;font-weight:700">/ WEBSITE BUILDER</span></a><div class="actions"><button class="btn" id="saveBtn">Save project</button><button class="btn primary" id="exportBtn">Export website</button></div></header>
+<div class="layout">
+<aside class="sidebar">
+<div class="eyebrow">Creative studio</div><h1>Website Builder</h1><p class="hint">Build a simple website visually. Your edits appear instantly in the preview.</p>
+<div class="field"><label for="siteName">Website / brand name</label><input id="siteName" value="Your Brand"></div>
+<div class="field"><label for="headline">Main headline</label><textarea id="headline">Create something remarkable.</textarea></div>
+<div class="field"><label for="description">Description</label><textarea id="description">Introduce your brand, share what you do, and give visitors a clear next step.</textarea></div>
+<div class="field"><label for="buttonText">Button text</label><input id="buttonText" value="Get started"></div>
+<div class="field"><label for="buttonLink">Button link</label><input id="buttonLink" value="#contact"></div>
+<div class="field"><label>Accent colour</label><div class="color-row"><input type="color" id="accent" value="#2865d8"><span style="font-size:11px;color:#687385">Choose your brand colour</span></div></div>
+<div class="field"><label for="sectionTitle">Add a content section</label><input id="sectionTitle" placeholder="e.g. About our company"><textarea id="sectionText" placeholder="Write a short paragraph for this section"></textarea><button class="btn" id="addSection" style="width:100%;margin-top:8px">＋ Add section</button></div>
+<div class="field"><label>Page sections</label><div class="section-list" id="sectionList"><div class="section-chip">Hero · Main introduction</div></div></div>
+<p class="notice" id="status">Your work stays in this browser until you export it.</p>
+</aside>
+<main class="stage"><div class="stagebar"><span>LIVE WEBSITE PREVIEW</span><span>Desktop canvas · responsive layout</span></div>
+<div class="preview-shell"><div class="browserbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="preview" id="preview">
+<nav class="site-nav"><span class="site-name" id="pName">Your Brand</span><span class="site-links">Home　 About　 Contact</span></nav>
+<section class="hero" id="pHero"><div class="hero-tag">WELCOME TO OUR WEBSITE</div><h2 id="pHeadline">Create something remarkable.</h2><p id="pDescription">Introduce your brand, share what you do, and give visitors a clear next step.</p><a class="hero-cta" id="pButton" href="#contact">Get started</a></section>
+<div id="extraSections"></div><footer class="site-footer" id="pFooter">© 2026 Your Brand. All rights reserved.</footer>
+</div></div></main>
+</div>
+<script>
+const $=id=>document.getElementById(id);let sections=[];
+function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){const name=$('siteName').value.trim()||'Your Brand';$('pName').textContent=name;$('pFooter').textContent='© '+new Date().getFullYear()+' '+name+'. All rights reserved.';$('pHeadline').textContent=$('headline').value;$('pDescription').textContent=$('description').value;$('pButton').textContent=$('buttonText').value;$('pButton').href=$('buttonLink').value||'#';$('preview').style.setProperty('--accent',$('accent').value);$('extraSections').innerHTML=sections.map((s,i)=>'<section class="extra-section"><h3>'+safe(s.title)+'</h3><p>'+safe(s.text)+'</p></section>').join('');$('sectionList').innerHTML='<div class="section-chip">Hero · Main introduction</div>'+sections.map((s,i)=>'<div class="section-chip">'+(i+1)+'. '+safe(s.title)+'</div>').join('');}
+['siteName','headline','description','buttonText','buttonLink','accent'].forEach(id=>$(id).addEventListener('input',render));
+$('addSection').addEventListener('click',()=>{const title=$('sectionTitle').value.trim(),text=$('sectionText').value.trim();if(!title||!text){$('status').textContent='Add both a section title and some text first.';return;}sections.push({title,text});$('sectionTitle').value='';$('sectionText').value='';render();$('status').textContent='Section added to your page.';});
+function getProject(){return {siteName:$('siteName').value,headline:$('headline').value,description:$('description').value,buttonText:$('buttonText').value,buttonLink:$('buttonLink').value,accent:$('accent').value,sections};}
+$('saveBtn').addEventListener('click',()=>{localStorage.setItem('pinakiWebsiteBuilderProject',JSON.stringify(getProject()));$('status').textContent='Project saved in this browser.';});
+function exportHTML(){const p=getProject(),name=safe(p.siteName),title=safe(p.headline),desc=safe(p.description),btn=safe(p.buttonText),link=safe(p.buttonLink),accent=p.accent;const extra=p.sections.map(s=>'<section><h2>'+safe(s.title)+'</h2><p>'+safe(s.text)+'</p></section>').join('\n');const out='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#17243a}header{padding:22px 8%;border-bottom:1px solid #eee;font-weight:bold}.hero{padding:90px 8%;background:#f6f7fa}.hero h1{font-size:clamp(38px,6vw,68px);max-width:800px;line-height:1.05}.hero p,section p{max-width:650px;line-height:1.8;color:#657083}.cta{display:inline-block;margin-top:18px;padding:14px 20px;background:'+accent+';color:white;text-decoration:none;border-radius:6px}section{padding:55px 8%;border-top:1px solid #eee}footer{padding:25px 8%;background:#17243a;color:white}</style></head><body><header>'+name+'</header><main><div class="hero"><h1>'+title+'</h1><p>'+desc+'</p><a class="cta" href="'+link+'">'+btn+'</a></div>'+extra+'</main><footer>© '+new Date().getFullYear()+' '+name+'</footer></body></html>';const blob=new Blob([out],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(p.siteName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')||'pinaki-website')+'.html';a.click();URL.revokeObjectURL(url);$('status').textContent='Website exported as an HTML file.';}
+$('exportBtn').addEventListener('click',exportHTML);
+try{const saved=JSON.parse(localStorage.getItem('pinakiWebsiteBuilderProject')||'null');if(saved){['siteName','headline','description','buttonText','buttonLink','accent'].forEach(k=>{if(saved[k]!==undefined)$(k).value=saved[k]});sections=Array.isArray(saved.sections)?saved.sections:[];}}catch(e){}render();
+</script>
+</body></html>
