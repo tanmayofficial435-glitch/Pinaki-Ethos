@@ -3,7 +3,11 @@
   let configPromise;
   let clerkPromise;
 
-  function loadScript(src, publishableKey) {
+  function proxyBase() {
+    return window.location.origin + "/__clerk";
+  }
+
+  function loadScript(src, publishableKey, proxyUrl) {
     if (scriptPromises.has(src)) return scriptPromises.get(src);
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
@@ -11,6 +15,7 @@
       script.async = true;
       script.crossOrigin = "anonymous";
       if (publishableKey) script.setAttribute("data-clerk-publishable-key", publishableKey);
+      if (proxyUrl) script.setAttribute("data-clerk-proxy-url", proxyUrl);
       script.onload = resolve;
       script.onerror = () => reject(new Error("Secure sign-in could not load. Please refresh and try again."));
       document.head.appendChild(script);
@@ -33,32 +38,15 @@
     return configPromise;
   }
 
-  function clerkDomainFromKey(key) {
-    if (!/^pk_(live|test)_/.test(key)) throw new Error("The secure sign-in configuration is invalid.");
-    const encoded = key.split("_").slice(2).join("_");
-    const normalized = encoded.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
-    let domain;
-    try {
-      domain = atob(padded).replace(/\$$/, "");
-    } catch {
-      throw new Error("The secure sign-in configuration is invalid.");
-    }
-    if (!/^[a-z0-9.-]+$/i.test(domain) || !domain.includes("clerk")) {
-      throw new Error("The secure sign-in domain is invalid.");
-    }
-    return domain;
-  }
-
   async function load(options) {
     const wantsUi = !!(options && options.ui);
     if (!clerkPromise) {
       clerkPromise = (async () => {
         const config = await getConfig();
-        const domain = clerkDomainFromKey(config.publishableKey);
-        const base = "https://" + domain + "/npm/@clerk/";
-        if (wantsUi) await loadScript(base + "ui@1/dist/ui.browser.js");
-        await loadScript(base + "clerk-js@6/dist/clerk.browser.js", config.publishableKey);
+        const proxyUrl = proxyBase();
+        const base = proxyUrl + "/npm/@clerk/";
+        if (wantsUi) await loadScript(base + "ui@1/dist/ui.browser.js", null, proxyUrl);
+        await loadScript(base + "clerk-js@6/dist/clerk.browser.js", config.publishableKey, proxyUrl);
         if (!window.Clerk) throw new Error("Secure sign-in could not initialize. Please refresh and try again.");
         await window.Clerk.load();
         return window.Clerk;
@@ -67,9 +55,8 @@
         throw error;
       });
     } else if (wantsUi && !window.__internal_ClerkUICtor) {
-      const config = await getConfig();
-      const domain = clerkDomainFromKey(config.publishableKey);
-      await loadScript("https://" + domain + "/npm/@clerk/ui@1/dist/ui.browser.js");
+      const proxyUrl = proxyBase();
+      await loadScript(proxyUrl + "/npm/@clerk/ui@1/dist/ui.browser.js", null, proxyUrl);
     }
     return clerkPromise;
   }
