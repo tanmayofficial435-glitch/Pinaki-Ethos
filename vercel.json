@@ -27,6 +27,14 @@
   },
   "rewrites": [
     {
+      "source": "/__clerk",
+      "destination": "/api/clerk-proxy"
+    },
+    {
+      "source": "/__clerk/:path*",
+      "destination": "/api/clerk-proxy?__clerk_path=:path*"
+    },
+    {
       "source": "/favicon.ico",
       "destination": "/favicon.svg"
     },
@@ -110,9 +118,18 @@
     {
       "source": "/management/bookings",
       "headers": [
-        {"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"},
-        {"key":"Cache-Control","value":"no-store, max-age=0"},
-        {"key":"Referrer-Policy","value":"no-referrer"}
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
     },
     {
